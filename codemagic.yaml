@@ -10,14 +10,14 @@ workflows:
         XCODE_SCHEME: ShenWall
         BUNDLE_ID: com.shenwall.app
     scripts:
-      - name: Select installed Xcode 26 or confirmed 27.2 and verify the iOS project
+      - name: Select compatible Xcode up to 27.3 RC and verify the iOS project
         script: |
           set -euo pipefail
           arch="$(uname -m)"
           echo "Runner architecture: $arch"
           test "$arch" = arm64 || { echo "Expected Apple Silicon ARM64, found $arch"; exit 1; }
 
-          selected_xcode="$(python3 scripts/select-stable-xcode.py --allow-xcode-27.2)"
+          selected_xcode="$(python3 scripts/select-stable-xcode.py --allow-xcode-27.2 --allow-xcode-27.3-rc)"
           echo "Selecting $selected_xcode"
           export DEVELOPER_DIR="$selected_xcode/Contents/Developer"
           xcodebuild -version
@@ -43,6 +43,8 @@ workflows:
           target = tuple(int(part) for part in sys.argv[2].split("."))
           if sdk[0] < 26:
               raise SystemExit(f"Expected iOS 26 SDK or newer, found {sys.argv[1]}")
+          if sdk[:2] > (27, 3):
+              raise SystemExit(f"iOS SDK exceeds the requested maximum of 27.3 RC: {sys.argv[1]}")
           if target > sdk:
               raise SystemExit(f"Deployment target {sys.argv[2]} exceeds iOS SDK {sys.argv[1]}")
           PY

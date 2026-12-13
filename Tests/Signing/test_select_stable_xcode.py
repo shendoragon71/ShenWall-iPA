@@ -64,15 +64,26 @@ class SelectStableXcodeTests(unittest.TestCase):
             self.assertEqual(result.stdout.strip(), str(applications / "Xcode.app"))
             self.assertIn("Xcode 27.2", result.stderr)
 
-    def test_does_not_accept_other_xcode_27_versions(self):
+    def test_accepts_confirmed_27_3_rc_for_codemagic(self):
         with tempfile.TemporaryDirectory() as temporary:
             applications = Path(temporary)
             self.make_fake_xcode(applications, "Xcode.app", "27.3")
 
-            result = self.run_selector(applications, "--allow-xcode-27.2")
+            result = self.run_selector(applications, "--allow-xcode-27.3-rc")
+
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertEqual(result.stdout.strip(), str(applications / "Xcode.app"))
+            self.assertIn("Xcode 27.3", result.stderr)
+
+    def test_does_not_accept_versions_after_27_3(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            applications = Path(temporary)
+            self.make_fake_xcode(applications, "Xcode.app", "27.4")
+
+            result = self.run_selector(applications, "--allow-xcode-27.3-rc")
 
             self.assertNotEqual(result.returncode, 0)
-            self.assertIn("Detected Xcode versions: 27.3", result.stderr)
+            self.assertIn("Detected Xcode versions: 27.4", result.stderr)
 
 
 if __name__ == "__main__":

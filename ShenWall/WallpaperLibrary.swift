@@ -1,14 +1,21 @@
 import Foundation
 import Combine
 
-struct WallpaperFile: Identifiable, Hashable {
+struct WallpaperFile: Identifiable, Hashable, Sendable {
     let url: URL
+    let formattedSize: String
+    let modifiedAt: Date
+
+    init(url: URL, fileSize: Int?, modifiedAt: Date) {
+        self.url = url
+        self.formattedSize = fileSize.map {
+            ByteCountFormatter.string(fromByteCount: Int64($0), countStyle: .file)
+        } ?? "—"
+        self.modifiedAt = modifiedAt
+    }
+
     var id: String { url.lastPathComponent }
     var name: String { url.deletingPathExtension().lastPathComponent }
-    var formattedSize: String {
-        guard let size = try? url.resourceValues(forKeys: [.fileSizeKey]).fileSize else { return "—" }
-        return ByteCountFormatter.string(fromByteCount: Int64(size), countStyle: .file)
-    }
 }
 
 @MainActor
@@ -33,6 +40,7 @@ final class WallpaperLibrary: ObservableObject {
     }
 
     private let fileManager = FileManager.default
+    private var refreshGeneration = 0
     private var documentsURL: URL {
         fileManager.urls(for: .documentDirectory, in: .userDomainMask)[0]
     }
@@ -104,25 +112,43 @@ final class WallpaperLibrary: ObservableObject {
     }
 
     func refresh() {
-        do {
-            let urls = try fileManager.contentsOfDirectory(
-                at: documentsURL,
-                includingPropertiesForKeys: [.contentModificationDateKey, .isRegularFileKey],
-                options: [.skipsHiddenFiles]
-            )
-            files = urls
-                .filter { url in
-                    ["tendies", "zip"].contains(url.pathExtension.lowercased()) &&
-                    (try? url.resourceValues(forKeys: [.isRegularFileKey]).isRegularFile) == true
+        refreshGeneration &+= 1
+        let generation = refreshGeneration
+        let directory = documentsURL
+
+        // Keep directory enumeration and metadata reads off the main actor. This is
+        // especially noticeable after importing large archives or with a large library.
+        Task.detached(priority: .utility) {
+            do {
+                let resourceKeys: Set<URLResourceKey> = [.contentModificationDateKey, .fileSizeKey, .isRegularFileKey]
+                let urls = try FileManager.default.contentsOfDirectory(
+                    at: directory,
+                    includingPropertiesForKeys: Array(resourceKeys),
+                    options: [.skipsHiddenFiles]
+                )
+                let discovered = urls.compactMap { url -> WallpaperFile? in
+                    guard ["tendies", "zip"].contains(url.pathExtension.lowercased()),
+                          let values = try? url.resourceValues(forKeys: resourceKeys),
+                          values.isRegularFile == true else { return nil }
+                    return WallpaperFile(
+                        url: url,
+                        fileSize: values.fileSize,
+                        modifiedAt: values.contentModificationDate ?? .distantPast
+                    )
                 }
-                .map(WallpaperFile.init(url:))
-                .sorted {
-                    let lhs = (try? $0.url.resourceValues(forKeys: [.contentModificationDateKey]).contentModificationDate) ?? .distantPast
-                    let rhs = (try? $1.url.resourceValues(forKeys: [.contentModificationDateKey]).contentModificationDate) ?? .distantPast
-                    return lhs > rhs
+                .sorted { $0.modifiedAt > $1.modifiedAt }
+
+                await MainActor.run {
+                    guard self.refreshGeneration == generation else { return }
+                    self.files = discovered
                 }
-        } catch {
-            statusMessage = error.localizedDescription
+            } catch {
+                let message = error.localizedDescription
+                await MainActor.run {
+                    guard self.refreshGeneration == generation else { return }
+                    self.statusMessage = message
+                }
+            }
         }
     }
 

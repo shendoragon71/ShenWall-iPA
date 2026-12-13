@@ -14,6 +14,12 @@ parser.add_argument(
     action="store_true",
     help="Allow Xcode 27.2 when the caller has confirmed it is installed and stable.",
 )
+parser.add_argument(
+    "--allow-xcode-27.3-rc",
+    dest="allow_xcode_27_3_rc",
+    action="store_true",
+    help="Allow Xcode 27.3 when the caller has confirmed the Release Candidate is installed.",
+)
 args = parser.parse_args()
 
 VERSION_PATTERN = re.compile(r"^Xcode\s+(\d+(?:\.\d+)*)\b", re.MULTILINE)
@@ -66,13 +72,19 @@ for developer_dir in developer_dirs:
     version = tuple(int(component) for component in version_text.split("."))
     is_supported_26 = version[0] == 26
     is_confirmed_27_2 = args.allow_xcode_27_2 and version == (27, 2)
-    if is_supported_26 or is_confirmed_27_2:
+    is_confirmed_27_3_rc = args.allow_xcode_27_3_rc and version == (27, 3)
+    if is_supported_26 or is_confirmed_27_2 or is_confirmed_27_3_rc:
         app_path = developer_dir.parents[1]
         candidates[version] = app_path
 
 if not candidates:
     details = ", ".join(sorted(observed_versions)) or "none detected"
-    allowed = "26.x" + (" or 27.2" if args.allow_xcode_27_2 else "")
+    allowed_versions = ["26.x"]
+    if args.allow_xcode_27_2:
+        allowed_versions.append("27.2")
+    if args.allow_xcode_27_3_rc:
+        allowed_versions.append("27.3 RC")
+    allowed = " or ".join(allowed_versions)
     print(
         f"No installed supported stable Xcode {allowed} was found. "
         f"Detected Xcode versions: {details}. Check the Codemagic Xcode image and DEVELOPER_DIR.",
