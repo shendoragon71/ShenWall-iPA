@@ -7,6 +7,10 @@ concurrency:
 
 on:
   push:
+    # Codemagic-only configuration and its source bundle should not queue a duplicate GitHub build.
+    paths-ignore:
+      - codemagic.yaml
+      - ShenWall-project.zip
   workflow_dispatch:
     inputs:
       macos_runner:
