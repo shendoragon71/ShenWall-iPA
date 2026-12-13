@@ -1183,7 +1183,7 @@ private struct CompatibleTracking: ViewModifier {
         if #available(iOS 16.0, *) {
             content.tracking(amount)
         } else {
-            content.kerning(amount)
+            content
         }
     }
 }
