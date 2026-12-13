@@ -1,35 +1,48 @@
 import Foundation
 
-/// Adapter for the existing hotd0g/PosterBoard path. Probing and installation do
-/// not verify wallpaper activation, device support, or future OS compatibility.
+/// Adapter for the explicitly selected Class-7/App Group or legacy hotd0g route.
+/// Probing and installation do not verify wallpaper activation or OS compatibility.
 final class Hotd0gWallpaperEngine: WallpaperEngine {
-    let identifier = EngineManager.legacyID
+    let choice: EngineManager.EngineChoice
+    var identifier: String { choice.rawValue }
     private var store: URL?
     private var class7Candidate: String?
+
+    init(choice: EngineManager.EngineChoice) {
+        self.choice = choice
+    }
 
     func probe() -> EngineProbe {
         store = nil
         class7Candidate = nil
-        // On devices where the legacy helper fails, use the working Nime
-        // App Group route. Never assume the entitlement exists after signing.
-        if hd_kamui_has_app_group(), let candidate = Self.findClass7Candidate() {
+
+        switch choice {
+        case .class7AppGroup:
+            guard hd_kamui_has_app_group() else {
+                return EngineProbe(status: .needsSystemCapability, serviceConnected: false)
+            }
+            guard let candidate = Self.findClass7Candidate() else {
+                return EngineProbe(status: .needsSystemCapability, serviceConnected: true)
+            }
             class7Candidate = candidate
             return EngineProbe(status: .readyForAttempt, serviceConnected: true)
-        }
-        let connection = asDict(hd_connect())
-        guard connection.bool("ok") else {
-            let error = connection["error"] as? String ?? "VoiceShortcuts.xpc"
-            let detail: String
-            if connection["domain"] as? String == NSCocoaErrorDomain,
-               (connection["code"] as? NSNumber)?.intValue == 4097 {
-                detail = String(format: String(localized: "engine_xpc_unavailable"), error)
-            } else {
-                detail = error
+
+        case .legacyHotd0g:
+            let connection = asDict(hd_connect())
+            guard connection.bool("ok") else {
+                let error = connection["error"] as? String ?? "VoiceShortcuts.xpc"
+                let detail: String
+                if connection["domain"] as? String == NSCocoaErrorDomain,
+                   (connection["code"] as? NSNumber)?.intValue == 4097 {
+                    detail = String(format: String(localized: "engine_xpc_unavailable"), error)
+                } else {
+                    detail = error
+                }
+                return EngineProbe(status: .initializationFailed(detail), serviceConnected: false)
             }
-            return EngineProbe(status: .initializationFailed(detail), serviceConnected: false)
+            store = Self.findWritableStore()
+            return EngineProbe(status: store == nil ? .needsSystemCapability : .readyForAttempt, serviceConnected: true)
         }
-        store = Self.findWritableStore()
-        return EngineProbe(status: store == nil ? .needsSystemCapability : .readyForAttempt, serviceConnected: true)
     }
 
     func install(file: URL, progress: (EngineProgress) -> Void) throws -> EngineInstallResult {
@@ -42,7 +55,9 @@ final class Hotd0gWallpaperEngine: WallpaperEngine {
         let support = try FileManager.default.url(for: .applicationSupportDirectory, in: .userDomainMask, appropriateFor: nil, create: true)
         let manifest = support.appendingPathComponent("ShenWall/installed-descriptors.json")
         let report: WallpaperInstaller.Report
-        if let candidate = class7Candidate {
+        switch choice {
+        case .class7AppGroup:
+            guard let candidate = class7Candidate else { throw EngineManager.SelectionError.noReadyEngine }
             var link: NSString?
             var detail: NSString?
             var handle: Int64 = -1
@@ -58,10 +73,10 @@ final class Hotd0gWallpaperEngine: WallpaperEngine {
             let identity = candidate + "/Library/Application Support/PRBPosterExtensionDataStore"
             report = try WallpaperInstaller.install(payload: temp, store: target, manifest: manifest, storeIdentity: identity)
             Self.refreshPosterBoard(in: base)
-        } else if let store = store {
+
+        case .legacyHotd0g:
+            guard let store else { throw EngineManager.SelectionError.noReadyEngine }
             report = try WallpaperInstaller.install(payload: temp, store: store, manifest: manifest)
-        } else {
-            throw EngineManager.SelectionError.noReadyEngine
         }
         return EngineInstallResult(installed: report.installed, previousRemaining: report.previousRemaining)
     }

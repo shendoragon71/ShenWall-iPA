@@ -42,6 +42,10 @@
 "diagnostics" = "Diagnóstico";
 "engine_subtitle" = "Comprueba la conexión y la instalación.";
 "engine_legacy" = "Class-7 / Legacy";
+"engine_choice_class7" = "Class-7 / App Group";
+"engine_choice_legacy" = "Legacy hotd0g / VoiceShortcuts";
+"engine_choice_class7_detail" = "Requiere entitlement App Group firmado y acceso Class-7.";
+"engine_choice_legacy_detail" = "Usa la ruta heredada de VoiceShortcuts XPC.";
 "engine_warning" = "Acceso experimental. La conexión no garantiza permiso de escritura ni la activación.";
 "connect_engine" = "Conectar motor";
 "view_logs" = "Ver registro";

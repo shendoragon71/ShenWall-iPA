@@ -42,6 +42,10 @@
 "diagnostics" = "诊断";
 "engine_subtitle" = "检查连接和安装状态。";
 "engine_legacy" = "Class-7 / Legacy";
+"engine_choice_class7" = "Class-7 / App Group";
+"engine_choice_legacy" = "Legacy hotd0g / VoiceShortcuts";
+"engine_choice_class7_detail" = "需要已签名的 App Group 权限和 Class-7 访问。";
+"engine_choice_legacy_detail" = "使用旧版 VoiceShortcuts XPC 路径。";
 "engine_warning" = "此访问方式为实验性功能。连接成功不保证写入权限或壁纸生效。";
 "connect_engine" = "连接引擎";
 "view_logs" = "查看日志";

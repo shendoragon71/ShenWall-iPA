@@ -49,6 +49,16 @@ struct ContentView: View {
     private var selectedFile: WallpaperFile? {
         library.files.first { $0.id == selectedID } ?? library.files.first
     }
+    private var selectedEngineTitle: LocalizedStringKey {
+        switch library.engineManager.selectedEngine {
+        case .some(.class7AppGroup): return "engine_choice_class7"
+        case .some(.legacyHotd0g): return "engine_choice_legacy"
+        case .none: return "engine_none_selected"
+        }
+    }
+    private func engineTitle(_ choice: EngineManager.EngineChoice) -> LocalizedStringKey {
+        choice == .class7AppGroup ? "engine_choice_class7" : "engine_choice_legacy"
+    }
     private var logText: String { library.logs.joined(separator: "\n") }
 
     var body: some View {
@@ -146,9 +156,6 @@ struct ContentView: View {
                 showRefreshHelp = true
             }
         }
-        .onChange(of: tab) { destination in
-            if destination == .engine { autoConnectEngineIfNeeded() }
-        }
     }
 
     // MARK: - Header and navigation
@@ -227,14 +234,6 @@ struct ContentView: View {
             }
         }
         haptic()
-    }
-
-    private func autoConnectEngineIfNeeded() {
-        guard library.engineManager.mode == .automatic,
-              library.engineManager.status == .notChecked,
-              !library.isBusy else { return }
-        library.appendLog("Engine: automatic discovery started")
-        library.connect()
     }
 
     // MARK: - Collection
@@ -513,7 +512,7 @@ struct ContentView: View {
                         .frame(maxWidth: .infinity, minHeight: 50)
                         .contentShape(Capsule())
                 }
-                .disabled(library.isBusy)
+                .disabled(library.isBusy || library.engineManager.selectedEngine == nil)
 
                 StudioGlassCard(accent: accent, surface: .quiet, reduceTransparency: reduceTransparency) {
                     VStack(alignment: .leading, spacing: 11) {
@@ -551,28 +550,33 @@ struct ContentView: View {
             .padding(.bottom, 22)
         }
         .nimeTransparentScrollSurface()
-        .onAppear { autoConnectEngineIfNeeded() }
     }
 
     @ViewBuilder
     private var engineAvailability: some View {
-        switch library.engineManager.status {
-        case .notChecked:
-            Text("engine_probe_needed")
+        if library.engineManager.selectedEngine == nil {
+            Text("engine_none_selected")
                 .font(.system(size: 11, weight: .medium, design: .rounded))
                 .foregroundStyle(.secondary)
-        case .initializationFailed(let reason):
-            Text(String(format: String(localized: "engine_probe_failed"), reason))
-                .font(.system(size: 11, weight: .medium, design: .rounded))
-                .foregroundStyle(.secondary)
-        case .needsSystemCapability:
-            Text("engine_probe_store")
-                .font(.system(size: 11, weight: .medium, design: .rounded))
-                .foregroundStyle(.secondary)
-        case .readyForAttempt:
-            Text("engine_probe_ready")
-                .font(.system(size: 11, weight: .medium, design: .rounded))
-                .foregroundStyle(.secondary)
+        } else {
+            switch library.engineManager.status {
+            case .notChecked:
+                Text("engine_probe_needed")
+                    .font(.system(size: 11, weight: .medium, design: .rounded))
+                    .foregroundStyle(.secondary)
+            case .initializationFailed(let reason):
+                Text(String(format: String(localized: "engine_probe_failed"), reason))
+                    .font(.system(size: 11, weight: .medium, design: .rounded))
+                    .foregroundStyle(.secondary)
+            case .needsSystemCapability:
+                Text("engine_probe_store")
+                    .font(.system(size: 11, weight: .medium, design: .rounded))
+                    .foregroundStyle(.secondary)
+            case .readyForAttempt:
+                Text("engine_probe_ready")
+                    .font(.system(size: 11, weight: .medium, design: .rounded))
+                    .foregroundStyle(.secondary)
+            }
         }
     }
 
@@ -586,17 +590,34 @@ struct ContentView: View {
                 StudioGlassCard(accent: accent, surface: .quiet, reduceTransparency: reduceTransparency) {
                     VStack(alignment: .leading, spacing: 11) {
                         settingHeading("engine_selection", symbol: "cpu.fill")
-                        Picker("engine_selection", selection: Binding(
-                            get: { library.engineManager.mode },
-                            set: { library.setEngineMode($0) }
-                        )) {
-                            Text("engine_auto").tag(EngineManager.Mode.automatic)
-                            Text("engine_manual").tag(EngineManager.Mode.manual)
+                        ForEach(EngineManager.EngineChoice.allCases) { choice in
+                            Button {
+                                library.selectEngine(choice)
+                            } label: {
+                                HStack(spacing: 11) {
+                                    VStack(alignment: .leading, spacing: 3) {
+                                        Text(engineTitle(choice))
+                                            .font(.system(size: 12, weight: .semibold, design: .rounded))
+                                            .foregroundStyle(.primary)
+                                        Text(choice == .class7AppGroup
+                                             ? LocalizedStringKey("engine_choice_class7_detail")
+                                             : LocalizedStringKey("engine_choice_legacy_detail"))
+                                            .font(.system(size: 10, weight: .medium, design: .rounded))
+                                            .foregroundStyle(.secondary)
+                                    }
+                                    Spacer(minLength: 4)
+                                    Image(systemName: library.engineManager.selectedEngine == choice ? "largecircle.fill.circle" : "circle")
+                                        .font(.system(size: 17, weight: .medium))
+                                        .foregroundStyle(library.engineManager.selectedEngine == choice ? accent : Color.secondary)
+                                }
+                                .padding(.vertical, 8)
+                                .contentShape(Rectangle())
+                            }
+                            .buttonStyle(.plain)
+                            .disabled(library.isBusy)
+                            .accessibilityIdentifier("engine-choice-\(choice.rawValue)")
                         }
-                        .pickerStyle(.menu)
-                        .tint(accent)
-                        .disabled(library.isBusy)
-                        Text(library.engineManager.selectedID == nil ? LocalizedStringKey("engine_none_selected") : LocalizedStringKey("engine_legacy"))
+                        Text(selectedEngineTitle)
                             .font(.system(size: 11, weight: .medium, design: .rounded))
                             .foregroundStyle(.secondary)
                     }

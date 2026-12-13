@@ -20,54 +20,54 @@ struct EngineInstallResult: Sendable {
 }
 
 struct EngineManager: Sendable {
-    enum Mode: String, CaseIterable, Hashable, Sendable { case automatic, manual }
+    enum EngineChoice: String, CaseIterable, Hashable, Sendable, Identifiable {
+        case class7AppGroup = "class7-app-group"
+        case legacyHotd0g = "hotd0g-posterboard"
+        var id: String { rawValue }
+    }
+
     enum Status: Equatable, Sendable {
         case notChecked
         case initializationFailed(String)
         case needsSystemCapability
         case readyForAttempt
     }
+
     enum SelectionError: LocalizedError {
         case noReadyEngine
         var errorDescription: String? { String(localized: "engine_none_selected") }
     }
-    static let legacyID = "hotd0g-posterboard"
-    private(set) var mode: Mode
-    private(set) var status: Status = .notChecked
-    private(set) var selectedID: String?
 
-    init(mode: Mode = .automatic) {
-        self.mode = mode
-        updateSelection()
+    private(set) var selectedEngine: EngineChoice?
+    private(set) var status: Status = .notChecked
+
+    init(selectedEngine: EngineChoice? = nil) {
+        self.selectedEngine = selectedEngine
     }
-    mutating func setMode(_ newMode: Mode) {
-        mode = newMode
-        updateSelection()
+
+    mutating func select(_ engine: EngineChoice) {
+        selectedEngine = engine
+        status = .notChecked
     }
-    mutating func update(status: Status) {
-        self.status = status
-        updateSelection()
-    }
-    /// Probe the actual registered implementation; unknown engines are never selected.
+
     mutating func probe(_ engine: WallpaperEngine) -> EngineProbe {
-        guard engine.identifier == Self.legacyID else {
-            let result = EngineProbe(status: .initializationFailed("Unknown engine"), serviceConnected: false)
-            update(status: result.status)
+        guard selectedEngine?.rawValue == engine.identifier else {
+            let result = EngineProbe(status: .initializationFailed("Engine does not match the manual selection"), serviceConnected: false)
+            status = result.status
             return result
         }
         let result = engine.probe()
-        update(status: result.status)
+        status = result.status
         return result
     }
-    /// Dispatch only to the selected, freshly probed implementation.
+
+    /// Dispatch only to the explicitly selected and freshly probed implementation.
     func apply(_ file: URL, using engine: WallpaperEngine, progress: (EngineProgress) -> Void) throws -> EngineInstallResult {
-        guard canAttempt, engine.identifier == selectedID else { throw SelectionError.noReadyEngine }
+        guard canAttempt, engine.identifier == selectedEngine?.rawValue else {
+            throw SelectionError.noReadyEngine
+        }
         return try engine.install(file: file, progress: progress)
     }
-    private mutating func updateSelection() {
-        // Manual selection can remain visible even if it becomes unavailable.
-        // Automatic mode never selects an engine with failed or unrun probes.
-        selectedID = mode == .manual || status == .readyForAttempt ? Self.legacyID : nil
-    }
-    var canAttempt: Bool { selectedID == Self.legacyID && status == .readyForAttempt }
+
+    var canAttempt: Bool { selectedEngine != nil && status == .readyForAttempt }
 }

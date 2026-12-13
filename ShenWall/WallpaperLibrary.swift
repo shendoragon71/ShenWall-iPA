@@ -31,12 +31,15 @@ final class WallpaperLibrary: ObservableObject {
     @Published private(set) var isApplying = false
     @Published private(set) var lastApplyCopied = false
     @Published private(set) var isConnected = false
-    @Published private(set) var engineManager = EngineManager(mode: EngineManager.Mode(rawValue: UserDefaults.standard.string(forKey: "engineMode") ?? "automatic") ?? .automatic)
+    @Published private(set) var engineManager: EngineManager
 
-    func setEngineMode(_ mode: EngineManager.Mode) {
-        engineManager.setMode(mode)
-        UserDefaults.standard.set(mode.rawValue, forKey: "engineMode")
-        appendLog("Engine: selection mode changed to \(mode.rawValue)")
+    func selectEngine(_ engine: EngineManager.EngineChoice) {
+        guard !isBusy else { return }
+        engineManager.select(engine)
+        UserDefaults.standard.set(engine.rawValue, forKey: "engineSelection")
+        isConnected = false
+        statusMessage = ""
+        appendLog("Engine: manually selected \(engine.rawValue); no automatic engine discovery")
     }
 
     private let fileManager = FileManager.default
@@ -46,6 +49,9 @@ final class WallpaperLibrary: ObservableObject {
     }
 
     init() {
+        let savedChoice = UserDefaults.standard.string(forKey: "engineSelection")
+            .flatMap { EngineManager.EngineChoice(rawValue: $0) }
+        engineManager = EngineManager(selectedEngine: savedChoice)
         if UserDefaults.standard.bool(forKey: "saveLogs") {
             logs = UserDefaults.standard.stringArray(forKey: "savedLogs") ?? []
         }
@@ -74,17 +80,22 @@ final class WallpaperLibrary: ObservableObject {
 
     func connect() {
         guard !isBusy else { return }
+        guard let selectedChoice = engineManager.selectedEngine else {
+            statusMessage = String(localized: "engine_none_selected")
+            return
+        }
         isConnecting = true
         statusMessage = String(localized: "apply_connecting")
-        appendLog("Engine: probing hotd0g / PosterBoard on \(ProcessInfo.processInfo.operatingSystemVersionString); model/OS compatibility is unverified")
+        appendLog("Engine: manually probing \(selectedChoice.rawValue) on \(ProcessInfo.processInfo.operatingSystemVersionString); compatibility is unverified")
         let current = engineManager
         Task.detached(priority: .userInitiated) {
             var manager = current
-            let probe = manager.probe(Hotd0gWallpaperEngine())
+            let engine = Hotd0gWallpaperEngine(choice: selectedChoice)
+            let probe = manager.probe(engine)
             let probedManager = manager
             let probeStatus = probe.status
             let serviceConnected = probe.serviceConnected
-            let selectedID = manager.selectedID ?? "none"
+            let selectedID = manager.selectedEngine?.rawValue ?? "none"
             await MainActor.run {
                 self.engineManager = probedManager
                 self.isConnected = serviceConnected
@@ -214,7 +225,11 @@ final class WallpaperLibrary: ObservableObject {
 
     func apply(_ file: WallpaperFile) {
         guard !isBusy else { return }
-        appendLog("Engine: installation requested; probing current capabilities")
+        guard let selectedChoice = engineManager.selectedEngine else {
+            statusMessage = String(localized: "engine_none_selected")
+            return
+        }
+        appendLog("Engine: installation requested with manual choice \(selectedChoice.rawValue); probing its capabilities")
         lastApplyCopied = false
         isApplying = true
         statusMessage = String(localized: "apply_connecting")
@@ -222,13 +237,13 @@ final class WallpaperLibrary: ObservableObject {
         let source = file.url
         let name = file.name
         Task.detached(priority: .userInitiated) {
-            let engine = Hotd0gWallpaperEngine()
+            let engine = Hotd0gWallpaperEngine(choice: selectedChoice)
             var manager = managerSnapshot
             let probe = manager.probe(engine)
             let probedManager = manager
             let probeStatus = probe.status
             let serviceConnected = probe.serviceConnected
-            let selectedID = manager.selectedID ?? "none"
+            let selectedID = manager.selectedEngine?.rawValue ?? "none"
             await MainActor.run {
                 self.engineManager = probedManager
                 self.isConnected = serviceConnected

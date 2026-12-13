@@ -1,56 +1,75 @@
 import Foundation
-let restoredManual = EngineManager(mode: .manual)
-precondition(restoredManual.selectedID == EngineManager.legacyID && !restoredManual.canAttempt)
-var engine = EngineManager()
-precondition(engine.selectedID == nil && !engine.canAttempt)
-engine.update(status: .needsSystemCapability)
-precondition(engine.selectedID == nil && !engine.canAttempt)
-engine.setMode(.manual)
-precondition(engine.selectedID == EngineManager.legacyID && !engine.canAttempt)
-engine.update(status: .readyForAttempt)
-precondition(engine.canAttempt)
-engine.update(status: .initializationFailed("test"))
-precondition(!engine.canAttempt)
-engine.setMode(.automatic)
-precondition(engine.selectedID == nil)
-engine.update(status: .readyForAttempt)
-precondition(engine.selectedID == EngineManager.legacyID && engine.canAttempt)
-print("Engine selection policy tests passed")
 
 final class TestEngine: WallpaperEngine {
     let identifier: String
     var result: EngineProbe
+    var probeCount = 0
     var installations = 0
-    init(id: String = EngineManager.legacyID, status: EngineManager.Status) {
-        identifier = id
+
+    init(choice: EngineManager.EngineChoice, status: EngineManager.Status = .readyForAttempt) {
+        identifier = choice.rawValue
         result = EngineProbe(status: status, serviceConnected: status == .readyForAttempt)
     }
-    func probe() -> EngineProbe { result }
+
+    func probe() -> EngineProbe {
+        probeCount += 1
+        return result
+    }
+
     func install(file: URL, progress: (EngineProgress) -> Void) throws -> EngineInstallResult {
         installations += 1
         progress(.extracting)
         return EngineInstallResult(installed: 1, previousRemaining: 0)
     }
 }
+
 let localFile = URL(fileURLWithPath: "/tmp/test.tendies")
-let stub = TestEngine(status: .needsSystemCapability)
+let choices = EngineManager.EngineChoice.allCases
+precondition(choices.count == 2)
+
 var manager = EngineManager()
-_ = manager.probe(stub)
-do { _ = try manager.apply(localFile, using: stub) { _ in }; fatalError("unavailable engine dispatched") }
-catch EngineManager.SelectionError.noReadyEngine { }
-precondition(stub.installations == 0)
-manager.setMode(.manual)
-do { _ = try manager.apply(localFile, using: stub) { _ in }; fatalError("unavailable manual engine dispatched") }
-catch EngineManager.SelectionError.noReadyEngine { }
-stub.result = EngineProbe(status: .readyForAttempt, serviceConnected: true)
-_ = manager.probe(stub)
+precondition(manager.selectedEngine == nil && !manager.canAttempt)
+let class7 = TestEngine(choice: .class7AppGroup)
+_ = manager.probe(class7)
+precondition(class7.probeCount == 0 && !manager.canAttempt)
+
+do {
+    _ = try manager.apply(localFile, using: class7) { _ in }
+    fatalError("an engine must not run without a manual selection and probe")
+} catch EngineManager.SelectionError.noReadyEngine { }
+
+manager.select(.class7AppGroup)
+precondition(manager.selectedEngine == .class7AppGroup && !manager.canAttempt)
+_ = manager.probe(class7)
+precondition(manager.canAttempt)
 var progressReceived = false
-let installed = try manager.apply(localFile, using: stub) { _ in progressReceived = true }
-precondition(progressReceived && installed.installed == 1 && stub.installations == 1)
-let unknown = TestEngine(id: "not-registered", status: .readyForAttempt)
-_ = manager.probe(unknown)
+let class7Result = try manager.apply(localFile, using: class7) { _ in progressReceived = true }
+precondition(progressReceived && class7Result.installed == 1 && class7.installations == 1)
+
+let legacy = TestEngine(choice: .legacyHotd0g)
+manager.select(.legacyHotd0g)
+precondition(manager.selectedEngine == .legacyHotd0g && !manager.canAttempt)
+_ = manager.probe(class7)
+precondition(!manager.canAttempt && class7.probeCount == 1)
+_ = manager.probe(legacy)
+precondition(manager.canAttempt)
+let legacyResult = try manager.apply(localFile, using: legacy) { _ in }
+precondition(legacyResult.installed == 1 && legacy.installations == 1)
+
+do {
+    _ = try manager.apply(localFile, using: class7) { _ in }
+    fatalError("the unselected engine must never receive the install request")
+} catch EngineManager.SelectionError.noReadyEngine { }
+precondition(class7.installations == 1)
+
+let unavailable = TestEngine(choice: .legacyHotd0g, status: .needsSystemCapability)
+manager.select(.legacyHotd0g)
+_ = manager.probe(unavailable)
 precondition(!manager.canAttempt)
-do { _ = try manager.apply(localFile, using: unknown) { _ in }; fatalError("unknown engine dispatched") }
-catch EngineManager.SelectionError.noReadyEngine { }
-precondition(unknown.installations == 0)
-print("Engine dispatch and failure tests passed")
+do {
+    _ = try manager.apply(localFile, using: unavailable) { _ in }
+    fatalError("an unavailable selected engine must not receive the install request")
+} catch EngineManager.SelectionError.noReadyEngine { }
+precondition(unavailable.installations == 0)
+
+print("Manual two-engine selection and dispatch tests passed")

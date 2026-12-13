@@ -47,6 +47,10 @@
 "diagnostics" = "Диагностика";
 "engine_subtitle" = "Диагностика движка и PosterBoard";
 "engine_legacy" = "Class-7 / Legacy";
+"engine_choice_class7" = "Class-7 / App Group";
+"engine_choice_legacy" = "Legacy hotd0g / VoiceShortcuts";
+"engine_choice_class7_detail" = "Требует App Group entitlement и доступ Class-7.";
+"engine_choice_legacy_detail" = "Использует legacy-подключение VoiceShortcuts XPC.";
 "engine_warning" = "Экспериментальный способ доступа. Подключение не гарантирует права записи или применение обоев.";
 "connect_engine" = "Подключить движок";
 "view_logs" = "Открыть журнал";
