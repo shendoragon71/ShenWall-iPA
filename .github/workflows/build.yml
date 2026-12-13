@@ -8,6 +8,11 @@ on:
         description: Bundle identifier compatible with your signing profile
         required: false
         default: com.shenwall.app
+      run_ui_tests:
+        description: Run iPhone Simulator UI tests in addition to the build
+        type: boolean
+        required: false
+        default: false
 
 jobs:
   build:
@@ -103,6 +108,7 @@ jobs:
           "$RUNNER_TEMP/xpc-probe-tests"
 
   picker-ui-test:
+    if: ${{ github.event_name == 'push' || inputs.run_ui_tests }}
     runs-on: macos-26
     timeout-minutes: 25
     steps:
