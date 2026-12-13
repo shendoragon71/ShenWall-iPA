@@ -1078,53 +1078,6 @@ private struct StudioPlainButtonStyle: ButtonStyle {
     }
 }
 
-private struct LiquidGlassBackdropRibbon: View {
-    let accent: Color
-    let highlight: Color
-
-    @ViewBuilder var body: some View {
-        Group {
-            #if compiler(>=6.2)
-            if #available(iOS 26.0, *) {
-                Color.clear.glassEffect(.regular.tint(accent.opacity(0.09)), in: Capsule())
-            } else {
-                fallback
-            }
-            #else
-            fallback
-            #endif
-        }
-        .overlay {
-            Capsule().fill(
-                LinearGradient(
-                    colors: [.white.opacity(0.13), highlight.opacity(0.06), accent.opacity(0.025), .clear],
-                    startPoint: .topLeading,
-                    endPoint: .bottomTrailing
-                )
-            )
-        }
-        .overlay {
-            Capsule().strokeBorder(
-                LinearGradient(
-                    colors: [.white.opacity(0.32), highlight.opacity(0.12), .white.opacity(0.035)],
-                    startPoint: .topLeading,
-                    endPoint: .bottomTrailing
-                ),
-                lineWidth: 1
-            )
-        }
-        .shadow(color: accent.opacity(0.12), radius: 28, y: 8)
-        .accessibilityHidden(true)
-        .allowsHitTesting(false)
-    }
-
-    private var fallback: some View {
-        Capsule()
-            .fill(.ultraThinMaterial)
-            .overlay(Capsule().fill(accent.opacity(0.045)))
-    }
-}
-
 private struct ThemeBackground: View {
     let accent: Color
     let highlight: Color
@@ -1149,12 +1102,6 @@ private struct ThemeBackground: View {
                         .fill(RadialGradient(colors: [highlight.opacity(0.22), .clear], center: .center, startRadius: 0, endRadius: glow * 0.48))
                         .frame(width: glow * 0.9, height: glow * 0.9)
                         .position(x: size.width * 0.10, y: size.height * 0.78)
-
-                    LiquidGlassBackdropRibbon(accent: accent, highlight: highlight)
-                        .frame(width: glow * 1.2, height: glow * 0.46)
-                        .rotationEffect(.degrees(-27))
-                        .position(x: size.width * 0.48, y: size.height * 0.48)
-                        .opacity(0.29)
                 }
             }
             .frame(width: size.width, height: size.height)
