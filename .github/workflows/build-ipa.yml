@@ -1,9 +1,22 @@
 name: Build ShenWall IPA
 
+# Keep all runs for this repository serialized; never occupy two macOS runners at once.
+concurrency:
+  group: shenwall-ipa-${{ github.repository }}
+  cancel-in-progress: false
+
 on:
   push:
   workflow_dispatch:
     inputs:
+      macos_runner:
+        description: Primary is free Apple Silicon macos-15; choose macos-26 only as a fallback
+        type: choice
+        required: true
+        default: macos-15
+        options:
+          - macos-15
+          - macos-26
       bundle_id:
         description: Bundle identifier compatible with your signing profile
         required: false
@@ -16,18 +29,44 @@ on:
 
 jobs:
   build:
-    runs-on: macos-26
+    runs-on: ${{ inputs.macos_runner || 'macos-15' }}
+    timeout-minutes: 60
     env:
       SHENWALL_BUNDLE_ID: ${{ inputs.bundle_id || 'com.shenwall.app' }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-      - name: Verify Xcode and iOS SDK
+      - name: Verify Apple Silicon and select installed stable Xcode
         run: |
+          arch="$(uname -m)"
+          echo "Runner architecture: $arch"
+          test "$arch" = arm64 || { echo "::error::Expected an Apple Silicon ARM64 runner"; exit 1; }
+          selected_xcode="$(python3 scripts/select-stable-xcode.py)"
+          echo "Selected stable Xcode: $selected_xcode"
+          echo "DEVELOPER_DIR=$selected_xcode/Contents/Developer" >> "$GITHUB_ENV"
+          export DEVELOPER_DIR="$selected_xcode/Contents/Developer"
           xcodebuild -version
+          xcodebuild -list -project ShenWall.xcodeproj -json > "$RUNNER_TEMP/xcode-project.json"
+          python3 - "$RUNNER_TEMP/xcode-project.json" <<'PY'
+          import json, sys
+          data = json.load(open(sys.argv[1]))
+          schemes = data.get("project", {}).get("schemes", [])
+          if "ShenWall" not in schemes:
+              raise SystemExit(f"ShenWall scheme is missing; available schemes: {schemes}")
+          print("Available ShenWall scheme: ShenWall")
+          PY
           sdk="$(xcrun --sdk iphoneos --show-sdk-version)"
-          echo "iPhoneOS SDK: $sdk"
-          test "${sdk%%.*}" -ge 26
+          deployment="$(xcodebuild -project ShenWall.xcodeproj -scheme ShenWall -configuration Release -showBuildSettings | awk '/IPHONEOS_DEPLOYMENT_TARGET =/ { print $3; exit }')"
+          echo "iPhoneOS SDK: $sdk; deployment target: $deployment"
+          python3 - "$sdk" "$deployment" <<'PY'
+          import sys
+          sdk = tuple(int(part) for part in sys.argv[1].split("."))
+          target = tuple(int(part) for part in sys.argv[2].split("."))
+          if sdk[0] < 26:
+              raise SystemExit(f"Expected iOS 26 SDK or newer, found {sys.argv[1]}")
+          if target > sdk:
+              raise SystemExit(f"Deployment target {sys.argv[2]} exceeds installed iOS SDK {sys.argv[1]}")
+          PY
       - name: Validate project
         run: |
           test -d ShenWall.xcodeproj
@@ -108,11 +147,22 @@ jobs:
           "$RUNNER_TEMP/xpc-probe-tests"
 
   picker-ui-test:
-    if: ${{ github.event_name == 'push' || inputs.run_ui_tests }}
-    runs-on: macos-26
-    timeout-minutes: 25
+    needs: build
+    if: ${{ (github.event_name == 'push' || inputs.run_ui_tests) && needs.build.result == 'success' }}
+    runs-on: ${{ inputs.macos_runner || 'macos-15' }}
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
+      - name: Select the same installed Xcode and verify ARM64
+        run: |
+          arch="$(uname -m)"
+          echo "Runner architecture: $arch"
+          test "$arch" = arm64 || { echo "::error::Expected an Apple Silicon ARM64 runner"; exit 1; }
+          selected_xcode="$(python3 scripts/select-stable-xcode.py)"
+          echo "Selected stable Xcode: $selected_xcode"
+          echo "DEVELOPER_DIR=$selected_xcode/Contents/Developer" >> "$GITHUB_ENV"
+          export DEVELOPER_DIR="$selected_xcode/Contents/Developer"
+          xcodebuild -version
       - name: Select an available iPhone simulator
         id: simulator
         run: |
