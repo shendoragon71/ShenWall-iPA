@@ -94,7 +94,7 @@ struct ContentView: View {
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
                 .background(Color.clear)
-                .toolbarBackground(.hidden, for: .tabBar)
+                .modifier(CompatibleTabBarBackground())
                 .tint(accent)
             }
         }
@@ -245,7 +245,7 @@ struct ContentView: View {
                 VStack(alignment: .leading, spacing: 5) {
                     Text("collection_label")
                         .font(.system(size: 10, weight: .bold, design: .rounded))
-                        .tracking(1.8)
+                        .modifier(CompatibleTracking(amount: 1.8))
                         .foregroundStyle(accent)
                     Text("home_title_new")
                         .font(.system(size: 35, weight: .heavy, design: .rounded))
@@ -752,7 +752,7 @@ struct ContentView: View {
             if let eyebrow {
                 Text(eyebrow)
                     .font(.system(size: 10, weight: .bold, design: .rounded))
-                    .tracking(1.7)
+                    .modifier(CompatibleTracking(amount: 1.7))
                     .foregroundStyle(accent)
             }
             Text(title)
@@ -771,7 +771,7 @@ struct ContentView: View {
     private func settingHeading(_ title: LocalizedStringKey, symbol: String) -> some View {
         Label(title, systemImage: symbol)
             .font(.system(size: 10, weight: .bold, design: .rounded))
-            .tracking(0.3)
+            .modifier(CompatibleTracking(amount: 0.3))
             .foregroundStyle(accent)
     }
 
@@ -1163,6 +1163,28 @@ private struct ThemeBackground: View {
         .ignoresSafeArea()
         .accessibilityHidden(true)
         .allowsHitTesting(false)
+    }
+}
+
+private struct CompatibleTabBarBackground: ViewModifier {
+    @ViewBuilder func body(content: Content) -> some View {
+        if #available(iOS 16.0, *) {
+            content.toolbarBackground(.hidden, for: .tabBar)
+        } else {
+            content
+        }
+    }
+}
+
+private struct CompatibleTracking: ViewModifier {
+    let amount: CGFloat
+
+    @ViewBuilder func body(content: Content) -> some View {
+        if #available(iOS 16.0, *) {
+            content.tracking(amount)
+        } else {
+            content.kerning(amount)
+        }
     }
 }
 
