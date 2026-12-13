@@ -8,20 +8,20 @@ protocol WallpaperEngine {
     func install(file: URL, progress: (EngineProgress) -> Void) throws -> EngineInstallResult
 }
 
-struct EngineProbe {
+struct EngineProbe: Sendable {
     let status: EngineManager.Status
     let serviceConnected: Bool
 }
 
-enum EngineProgress { case extracting, installing }
-struct EngineInstallResult {
+enum EngineProgress: Sendable { case extracting, installing }
+struct EngineInstallResult: Sendable {
     let installed: Int
     let previousRemaining: Int
 }
 
-struct EngineManager {
-    enum Mode: String, CaseIterable, Hashable { case automatic, manual }
-    enum Status: Equatable {
+struct EngineManager: Sendable {
+    enum Mode: String, CaseIterable, Hashable, Sendable { case automatic, manual }
+    enum Status: Equatable, Sendable {
         case notChecked
         case initializationFailed(String)
         case needsSystemCapability

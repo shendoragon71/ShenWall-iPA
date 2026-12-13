@@ -81,17 +81,21 @@ final class WallpaperLibrary: ObservableObject {
         Task.detached(priority: .userInitiated) {
             var manager = current
             let probe = manager.probe(Hotd0gWallpaperEngine())
+            let probedManager = manager
+            let probeStatus = probe.status
+            let serviceConnected = probe.serviceConnected
+            let selectedID = manager.selectedID ?? "none"
             await MainActor.run {
-                self.engineManager = manager
-                self.isConnected = probe.serviceConnected
+                self.engineManager = probedManager
+                self.isConnected = serviceConnected
                 self.isConnecting = false
-                switch probe.status {
+                switch probeStatus {
                 case .readyForAttempt: self.statusMessage = String(localized: "engine_probe_ready")
                 case .needsSystemCapability: self.statusMessage = String(localized: "engine_probe_store")
                 case .initializationFailed(let reason): self.statusMessage = String(format: String(localized: "engine_probe_failed"), reason)
                 case .notChecked: self.statusMessage = String(localized: "engine_probe_needed")
                 }
-                self.appendLog("Engine: probe=\(String(describing: probe.status)), selected=\(manager.selectedID ?? "none")")
+                self.appendLog("Engine: probe=\(String(describing: probeStatus)), selected=\(selectedID)")
             }
         }
     }
@@ -178,16 +182,20 @@ final class WallpaperLibrary: ObservableObject {
                     failures.append(error.localizedDescription)
                 }
             }
+            let successCount = successes
+            let failureCount = failures.count
+            let completionMessage: String
+            if failures.isEmpty {
+                completionMessage = String(localized: "import_success")
+            } else {
+                completionMessage = (successCount > 0 ? String(localized: "import_success") + "\n" : "") +
+                    String(format: String(localized: "import_error_format"), failures.joined(separator: "\n"))
+            }
             await MainActor.run {
                 self.isImporting = false
                 self.refresh()
-                if failures.isEmpty {
-                    self.statusMessage = String(localized: "import_success")
-                } else {
-                    self.statusMessage = (successes > 0 ? String(localized: "import_success") + "\n" : "") +
-                        String(format: String(localized: "import_error_format"), failures.joined(separator: "\n"))
-                }
-                self.appendLog("Import: completed \(successes), failed \(failures.count)")
+                self.statusMessage = completionMessage
+                self.appendLog("Import: completed \(successCount), failed \(failureCount)")
             }
         }
     }
@@ -217,15 +225,19 @@ final class WallpaperLibrary: ObservableObject {
             let engine = Hotd0gWallpaperEngine()
             var manager = managerSnapshot
             let probe = manager.probe(engine)
+            let probedManager = manager
+            let probeStatus = probe.status
+            let serviceConnected = probe.serviceConnected
+            let selectedID = manager.selectedID ?? "none"
             await MainActor.run {
-                self.engineManager = manager
-                self.isConnected = probe.serviceConnected
-                self.appendLog("Engine: fresh probe=\(String(describing: probe.status)), selected=\(manager.selectedID ?? "none")")
+                self.engineManager = probedManager
+                self.isConnected = serviceConnected
+                self.appendLog("Engine: fresh probe=\(String(describing: probeStatus)), selected=\(selectedID)")
             }
             guard manager.canAttempt else {
                 await MainActor.run {
                     self.isApplying = false
-                    switch probe.status {
+                    switch probeStatus {
                     case .initializationFailed(let reason): self.statusMessage = String(format: String(localized: "engine_probe_failed"), reason)
                     case .needsSystemCapability: self.statusMessage = String(localized: "engine_probe_store")
                     default: self.statusMessage = String(localized: "engine_none_selected")
@@ -253,9 +265,10 @@ final class WallpaperLibrary: ObservableObject {
                     }
                 }
             } catch {
+                let message = error.localizedDescription
                 await MainActor.run {
                     self.isApplying = false
-                    self.statusMessage = String(format: String(localized: "apply_error_format"), error.localizedDescription)
+                    self.statusMessage = String(format: String(localized: "apply_error_format"), message)
                     self.appendLog("Engine: installation attempt failed")
                 }
             }
