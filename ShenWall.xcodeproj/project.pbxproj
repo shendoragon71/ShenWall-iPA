@@ -1,0 +1,124 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {};
+	objectVersion = 56;
+	objects = {
+/* Begin PBXBuildFile section */
+		A00000000000000000000001 /* ShenWallApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = A00000000000000000000011 /* ShenWallApp.swift */; };
+		A00000000000000000000002 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A00000000000000000000012 /* ContentView.swift */; };
+		A00000000000000000000003 /* WallpaperLibrary.swift in Sources */ = {isa = PBXBuildFile; fileRef = A00000000000000000000013 /* WallpaperLibrary.swift */; };
+		A00000000000000000000004 /* Localizable.strings in Resources */ = {isa = PBXBuildFile; fileRef = A00000000000000000000070 /* Localizable.strings */; };
+		A00000000000000000000005 /* Hotd0gShim.m in Sources */ = {isa = PBXBuildFile; fileRef = A00000000000000000000016 /* Hotd0gShim.m */; };
+		A00000000000000000000006 /* WallpaperInstaller.swift in Sources */ = {isa = PBXBuildFile; fileRef = A00000000000000000000019 /* WallpaperInstaller.swift */; };
+		A00000000000000000000007 /* TendiesZipExtractor.swift in Sources */ = {isa = PBXBuildFile; fileRef = A0000000000000000000001A /* TendiesZipExtractor.swift */; };
+		A00000000000000000000008 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = A0000000000000000000001B /* Assets.xcassets */; };
+		A00000000000000000000009 /* WallpaperImport.swift in Sources */ = {isa = PBXBuildFile; fileRef = A0000000000000000000001C /* WallpaperImport.swift */; };
+		A0000000000000000000000A /* EngineManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = A0000000000000000000001D /* EngineManager.swift */; };
+        A00000000000000000000091 /* PickerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A00000000000000000000092 /* PickerTests.swift */; };
+		A0000000000000000000000B /* Hotd0gWallpaperEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = A0000000000000000000001E /* Hotd0gWallpaperEngine.swift */; };
+		A0000000000000000000000C /* XPCProbe.m in Sources */ = {isa = PBXBuildFile; fileRef = A0000000000000000000001F /* XPCProbe.m */; };
+		A0000000000000000000000D /* KamuiPosterBoardAccess.m in Sources */ = {isa = PBXBuildFile; fileRef = A0000000000000000000002A /* KamuiPosterBoardAccess.m */; };
+		A0000000000000000000000E /* ThemeManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = A0000000000000000000002B /* ThemeManager.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+        A00000000000000000000093 /* PBXContainerItemProxy */ = {isa = PBXContainerItemProxy; containerPortal = A00000000000000000000031 /* Project object */; proxyType = 1; remoteGlobalIDString = A00000000000000000000030; remoteInfo = ShenWall; };
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXFileReference section */
+		A00000000000000000000011 /* ShenWallApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShenWallApp.swift; sourceTree = "<group>"; };
+		A00000000000000000000012 /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
+		A00000000000000000000013 /* WallpaperLibrary.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WallpaperLibrary.swift; sourceTree = "<group>"; };
+		A00000000000000000000014 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		A00000000000000000000015 /* ShenWall.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = ShenWall.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		A00000000000000000000016 /* Hotd0gShim.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = Hotd0gShim.m; sourceTree = "<group>"; };
+		A00000000000000000000017 /* Hotd0gShim.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = Hotd0gShim.h; sourceTree = "<group>"; };
+		A00000000000000000000018 /* ShenWall-Bridging-Header.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "ShenWall-Bridging-Header.h"; sourceTree = "<group>"; };
+		A00000000000000000000071 /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/Localizable.strings; sourceTree = "<group>"; };
+		A00000000000000000000072 /* ru */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = ru; path = ru.lproj/Localizable.strings; sourceTree = "<group>"; };
+		A00000000000000000000073 /* de */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = de; path = de.lproj/Localizable.strings; sourceTree = "<group>"; };
+		A00000000000000000000074 /* es */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = es; path = es.lproj/Localizable.strings; sourceTree = "<group>"; };
+		A00000000000000000000075 /* zh-Hans */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "zh-Hans"; path = "zh-Hans.lproj/Localizable.strings"; sourceTree = "<group>"; };
+		A00000000000000000000019 /* WallpaperInstaller.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WallpaperInstaller.swift; sourceTree = "<group>"; };
+		A0000000000000000000001A /* TendiesZipExtractor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TendiesZipExtractor.swift; sourceTree = "<group>"; };
+		A0000000000000000000001B /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		A0000000000000000000001C /* WallpaperImport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WallpaperImport.swift; sourceTree = "<group>"; };
+		A0000000000000000000001D /* EngineManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EngineManager.swift; sourceTree = "<group>"; };
+        A00000000000000000000092 /* PickerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = PickerTests.swift; path = Tests/UITests/PickerTests.swift; sourceTree = "<group>"; };
+        A00000000000000000000094 /* ShenWallUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = ShenWallUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		A0000000000000000000001E /* Hotd0gWallpaperEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Hotd0gWallpaperEngine.swift; sourceTree = "<group>"; };
+		A0000000000000000000001F /* XPCProbe.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = XPCProbe.m; sourceTree = "<group>"; };
+		A0000000000000000000002F /* XPCProbe.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = XPCProbe.h; sourceTree = "<group>"; };
+		A0000000000000000000002A /* KamuiPosterBoardAccess.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = KamuiPosterBoardAccess.m; sourceTree = "<group>"; };
+		A0000000000000000000002B /* ThemeManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ThemeManager.swift; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		A00000000000000000000041 /* Frameworks */ = {isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+        A00000000000000000000095 /* Frameworks */ = {isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		A00000000000000000000020 = {isa = PBXGroup; children = (A00000000000000000000021 /* ShenWall */, A00000000000000000000092 /* PickerTests.swift */, A00000000000000000000022 /* Products */,); sourceTree = "<group>"; };
+		A00000000000000000000021 /* ShenWall */ = {isa = PBXGroup; children = (A00000000000000000000011, A00000000000000000000012, A00000000000000000000013, A0000000000000000000001C, A0000000000000000000001D, A0000000000000000000001E, A0000000000000000000001F, A0000000000000000000002B, A0000000000000000000002A, A0000000000000000000002F, A0000000000000000000001A, A00000000000000000000019, A0000000000000000000001B, A00000000000000000000014, A00000000000000000000070, A00000000000000000000016, A00000000000000000000017, A00000000000000000000018,); path = ShenWall; sourceTree = "<group>"; };
+		A00000000000000000000022 /* Products */ = {isa = PBXGroup; children = (A00000000000000000000015 /* ShenWall.app */, A00000000000000000000094 /* ShenWallUITests.xctest */,); name = Products; sourceTree = "<group>"; };
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		A00000000000000000000030 /* ShenWall */ = {isa = PBXNativeTarget; buildConfigurationList = A00000000000000000000050 /* Build configuration list for PBXNativeTarget "ShenWall" */; buildPhases = (A00000000000000000000040 /* Sources */, A00000000000000000000041 /* Frameworks */, A00000000000000000000042 /* Resources */,); buildRules = (); dependencies = (); name = ShenWall; productName = ShenWall; productReference = A00000000000000000000015 /* ShenWall.app */; productType = "com.apple.product-type.application"; };
+        A00000000000000000000096 /* ShenWallUITests */ = {isa = PBXNativeTarget; buildConfigurationList = A0000000000000000000009B /* Build configuration list for PBXNativeTarget "ShenWallUITests" */; buildPhases = (A00000000000000000000098 /* Sources */, A00000000000000000000095 /* Frameworks */, A00000000000000000000099 /* Resources */,); buildRules = (); dependencies = (A00000000000000000000097 /* PBXTargetDependency */,); name = ShenWallUITests; productName = ShenWallUITests; productReference = A00000000000000000000094 /* ShenWallUITests.xctest */; productType = "com.apple.product-type.bundle.ui-testing"; };
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		A00000000000000000000031 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {BuildIndependentTargetsInParallel = 1; LastUpgradeCheck = 1600; };
+			buildConfigurationList = A00000000000000000000051 /* Build configuration list for PBXProject "ShenWall" */;
+			compatibilityVersion = "Xcode 14.0";
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (en, ru, de, es, "zh-Hans", Base,);
+			mainGroup = A00000000000000000000020;
+			productRefGroup = A00000000000000000000022 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (A00000000000000000000030 /* ShenWall */, A00000000000000000000096 /* ShenWallUITests */,);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		A00000000000000000000042 /* Resources */ = {isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (A00000000000000000000004 /* Localizable.strings in Resources */, A00000000000000000000008 /* Assets.xcassets in Resources */,); runOnlyForDeploymentPostprocessing = 0; };
+        A00000000000000000000099 /* Resources */ = {isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		A00000000000000000000040 /* Sources */ = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (A00000000000000000000001 /* ShenWallApp.swift in Sources */, A00000000000000000000002 /* ContentView.swift in Sources */, A00000000000000000000003 /* WallpaperLibrary.swift in Sources */, A00000000000000000000005 /* Hotd0gShim.m in Sources */, A00000000000000000000006 /* WallpaperInstaller.swift in Sources */, A00000000000000000000007 /* TendiesZipExtractor.swift in Sources */, A00000000000000000000009 /* WallpaperImport.swift in Sources */, A0000000000000000000000A /* EngineManager.swift in Sources */, A0000000000000000000000B /* Hotd0gWallpaperEngine.swift in Sources */, A0000000000000000000000C /* XPCProbe.m in Sources */, A0000000000000000000000D /* KamuiPosterBoardAccess.m in Sources */, A0000000000000000000000E /* ThemeManager.swift in Sources */,); runOnlyForDeploymentPostprocessing = 0; };
+        A00000000000000000000098 /* Sources */ = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (A00000000000000000000091 /* PickerTests.swift in Sources */,); runOnlyForDeploymentPostprocessing = 0; };
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+        A00000000000000000000097 /* PBXTargetDependency */ = {isa = PBXTargetDependency; target = A00000000000000000000030 /* ShenWall */; targetProxy = A00000000000000000000093 /* PBXContainerItemProxy */; };
+/* End PBXTargetDependency section */
+
+/* Begin PBXVariantGroup section */
+		A00000000000000000000070 /* Localizable.strings */ = {isa = PBXVariantGroup; children = (A00000000000000000000071 /* en */, A00000000000000000000072 /* ru */, A00000000000000000000073 /* de */, A00000000000000000000074 /* es */, A00000000000000000000075 /* zh-Hans */,); name = Localizable.strings; sourceTree = "<group>"; };
+/* End PBXVariantGroup section */
+
+/* Begin XCBuildConfiguration section */
+		A00000000000000000000061 /* Debug */ = {isa = XCBuildConfiguration; buildSettings = {CLANG_ENABLE_MODULES = YES; CLANG_ENABLE_OBJC_ARC = YES; IPHONEOS_DEPLOYMENT_TARGET = 16.0; SDKROOT = iphoneos; SWIFT_VERSION = 5.0; }; name = Debug; };
+		A00000000000000000000062 /* Release */ = {isa = XCBuildConfiguration; buildSettings = {CLANG_ENABLE_MODULES = YES; CLANG_ENABLE_OBJC_ARC = YES; IPHONEOS_DEPLOYMENT_TARGET = 16.0; SDKROOT = iphoneos; SWIFT_COMPILATION_MODE = wholemodule; SWIFT_VERSION = 5.0; }; name = Release; };
+		A00000000000000000000063 /* Debug */ = {isa = XCBuildConfiguration; buildSettings = {ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon; MARKETING_VERSION = 2.0; CURRENT_PROJECT_VERSION = 2; CODE_SIGN_STYLE = Automatic; GENERATE_INFOPLIST_FILE = NO; INFOPLIST_FILE = ShenWall/Info.plist; PRODUCT_BUNDLE_IDENTIFIER = com.shenwall.app; PRODUCT_NAME = "$(TARGET_NAME)"; SWIFT_OBJC_BRIDGING_HEADER = "ShenWall/ShenWall-Bridging-Header.h"; TARGETED_DEVICE_FAMILY = "1,2"; }; name = Debug; };
+		A00000000000000000000064 /* Release */ = {isa = XCBuildConfiguration; buildSettings = {ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon; MARKETING_VERSION = 2.0; CURRENT_PROJECT_VERSION = 2; CODE_SIGN_STYLE = Automatic; GENERATE_INFOPLIST_FILE = NO; INFOPLIST_FILE = ShenWall/Info.plist; PRODUCT_BUNDLE_IDENTIFIER = com.shenwall.app; PRODUCT_NAME = "$(TARGET_NAME)"; SWIFT_OBJC_BRIDGING_HEADER = "ShenWall/ShenWall-Bridging-Header.h"; TARGETED_DEVICE_FAMILY = "1,2"; }; name = Release; };
+        A0000000000000000000009C /* Debug */ = {isa = XCBuildConfiguration; buildSettings = {GENERATE_INFOPLIST_FILE = YES; PRODUCT_BUNDLE_IDENTIFIER = com.shenwall.app.uitests; PRODUCT_NAME = "$(TARGET_NAME)"; SWIFT_VERSION = 5.0; TEST_TARGET_NAME = ShenWall; TARGETED_DEVICE_FAMILY = "1,2"; }; name = Debug; };
+        A0000000000000000000009D /* Release */ = {isa = XCBuildConfiguration; buildSettings = {GENERATE_INFOPLIST_FILE = YES; PRODUCT_BUNDLE_IDENTIFIER = com.shenwall.app.uitests; PRODUCT_NAME = "$(TARGET_NAME)"; SWIFT_VERSION = 5.0; TEST_TARGET_NAME = ShenWall; TARGETED_DEVICE_FAMILY = "1,2"; }; name = Release; };
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		A00000000000000000000050 /* Build configuration list for PBXNativeTarget "ShenWall" */ = {isa = XCConfigurationList; buildConfigurations = (A00000000000000000000063 /* Debug */, A00000000000000000000064 /* Release */,); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
+		A00000000000000000000051 /* Build configuration list for PBXProject "ShenWall" */ = {isa = XCConfigurationList; buildConfigurations = (A00000000000000000000061 /* Debug */, A00000000000000000000062 /* Release */,); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
+        A0000000000000000000009B /* Build configuration list for PBXNativeTarget "ShenWallUITests" */ = {isa = XCConfigurationList; buildConfigurations = (A0000000000000000000009C /* Debug */, A0000000000000000000009D /* Release */,); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
+/* End XCConfigurationList section */
+	};
+	rootObject = A00000000000000000000031 /* Project object */;
+}

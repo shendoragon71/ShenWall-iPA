@@ -1,0 +1,62 @@
+workflows:
+  shenwall-ios:
+    name: ShenWall iOS Build
+    max_build_duration: 60
+    instance_type: mac_mini_m2
+    environment:
+      xcode: 26.5
+    scripts:
+      - name: Validate project files
+        script: |
+          test -d ShenWall.xcodeproj
+          test -f ShenWall/ContentView.swift
+          test -f ShenWall/WallpaperLibrary.swift
+          test -f ShenWall/ru.lproj/Localizable.strings
+          python3 scripts/validate_ipa.py bundle-id "${SHENWALL_BUNDLE_ID:-com.shenwall.app}"
+          python3 -m unittest discover -s Tests/Signing -p 'test_*.py'
+      - name: Test descriptor replacement in temporary directories
+        script: |
+          swiftc ShenWall/WallpaperInstaller.swift Tests/WallpaperInstaller/main.swift -o "$CM_BUILD_DIR/wallpaper-installer-tests"
+          "$CM_BUILD_DIR/wallpaper-installer-tests"
+      - name: Test ZIP extraction with safe fixtures
+        script: |
+          python3 Tests/TendiesZip/create_fixtures.py "$CM_BUILD_DIR/shenwall-zip-fixtures"
+          swiftc ShenWall/TendiesZipExtractor.swift Tests/TendiesZip/main.swift -o "$CM_BUILD_DIR/shenwall-zip-tests"
+          "$CM_BUILD_DIR/shenwall-zip-tests" "$CM_BUILD_DIR/shenwall-zip-fixtures"
+      - name: Test import storage and engine selection
+        script: |
+          swiftc ShenWall/TendiesZipExtractor.swift ShenWall/WallpaperImport.swift Tests/WallpaperImport/main.swift -o "$CM_BUILD_DIR/import-tests"
+          "$CM_BUILD_DIR/import-tests" "$CM_BUILD_DIR/shenwall-zip-fixtures"
+          swiftc ShenWall/EngineManager.swift Tests/EngineManager/main.swift -o "$CM_BUILD_DIR/engine-tests"
+          "$CM_BUILD_DIR/engine-tests"
+      - name: Test XPC control reply handling
+        script: |
+          clang -fobjc-arc -framework Foundation -I ShenWall ShenWall/XPCProbe.m Tests/XPCProbe/main.m -o "$CM_BUILD_DIR/xpc-probe-tests"
+          "$CM_BUILD_DIR/xpc-probe-tests"
+      - name: Build unsigned archive
+        script: |
+          xcodebuild \
+            -project ShenWall.xcodeproj \
+            -scheme ShenWall \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            -archivePath "$CM_BUILD_DIR/ShenWall.xcarchive" \
+            CODE_SIGNING_ALLOWED=NO \
+            "PRODUCT_BUNDLE_IDENTIFIER=${SHENWALL_BUNDLE_ID:-com.shenwall.app}" \
+            archive
+      - name: Package IPA and ZIP
+        script: |
+          mkdir -p "$CM_BUILD_DIR/package/Payload"
+          xcrun lipo "$CM_BUILD_DIR/ShenWall.xcarchive/Products/Applications/ShenWall.app/ShenWall" -verify_arch arm64
+          cp -R "$CM_BUILD_DIR/ShenWall.xcarchive/Products/Applications/ShenWall.app" "$CM_BUILD_DIR/package/Payload/"
+          cd "$CM_BUILD_DIR/package"
+          zip -qr "$CM_BUILD_DIR/ShenWall-unsigned.ipa" Payload
+          python3 "$CM_BUILD_DIR/scripts/validate_ipa.py" ipa "$CM_BUILD_DIR/ShenWall-unsigned.ipa" --bundle-id "${SHENWALL_BUNDLE_ID:-com.shenwall.app}"
+          cd "$CM_BUILD_DIR"
+          zip -q ShenWall-build.zip ShenWall-unsigned.ipa
+          python3 scripts/package-source.py "$CM_BUILD_DIR/ShenWall-project.zip"
+    artifacts:
+      - $CM_BUILD_DIR/ShenWall-unsigned.ipa
+      - $CM_BUILD_DIR/ShenWall-build.zip
+      - $CM_BUILD_DIR/ShenWall-project.zip

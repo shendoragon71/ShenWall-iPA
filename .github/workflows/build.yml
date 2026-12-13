@@ -1,0 +1,155 @@
+name: Build ShenWall IPA
+
+on:
+  push:
+  workflow_dispatch:
+    inputs:
+      bundle_id:
+        description: Bundle identifier compatible with your signing profile
+        required: false
+        default: com.shenwall.app
+
+jobs:
+  build:
+    runs-on: macos-26
+    env:
+      SHENWALL_BUNDLE_ID: ${{ inputs.bundle_id || 'com.shenwall.app' }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Verify Xcode and iOS SDK
+        run: |
+          xcodebuild -version
+          sdk="$(xcrun --sdk iphoneos --show-sdk-version)"
+          echo "iPhoneOS SDK: $sdk"
+          test "${sdk%%.*}" -ge 26
+      - name: Validate project
+        run: |
+          test -d ShenWall.xcodeproj
+          test -f ShenWall/ContentView.swift
+          test -f ShenWall/WallpaperLibrary.swift
+          python3 scripts/validate_ipa.py bundle-id "$SHENWALL_BUNDLE_ID"
+      - name: Build unsigned archive
+        run: |
+          xcodebuild \
+            -project ShenWall.xcodeproj \
+            -scheme ShenWall \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            -archivePath "$RUNNER_TEMP/ShenWall.xcarchive" \
+            CODE_SIGNING_ALLOWED=NO \
+            "PRODUCT_BUNDLE_IDENTIFIER=$SHENWALL_BUNDLE_ID" \
+            archive
+      - name: Verify device architecture
+        run: |
+          binary="$RUNNER_TEMP/ShenWall.xcarchive/Products/Applications/ShenWall.app/ShenWall"
+          if output=$(xcrun lipo "$binary" -verify_arch arm64 2>&1); then
+            echo "Device architecture OK"
+          else
+            echo "::error::ARM64 verification failed: $(printf '%s' "$output" | tr '\n' ' ')"
+            exit 1
+          fi
+      - name: Package unsigned IPA
+        run: |
+          mkdir -p "$RUNNER_TEMP/package/Payload"
+          cp -R "$RUNNER_TEMP/ShenWall.xcarchive/Products/Applications/ShenWall.app" "$RUNNER_TEMP/package/Payload/"
+          cd "$RUNNER_TEMP/package"
+          zip -qr "$GITHUB_WORKSPACE/ShenWall-unsigned.ipa" Payload
+      - name: Validate unsigned IPA
+        run: |
+          if output=$(python3 scripts/validate_ipa.py ipa "$GITHUB_WORKSPACE/ShenWall-unsigned.ipa" --bundle-id "$SHENWALL_BUNDLE_ID" 2>&1); then
+            echo "$output"
+          else
+            echo "::error::$output"
+            exit 1
+          fi
+      - name: Package distribution ZIPs
+        run: |
+          zip -q ShenWall-build.zip ShenWall-unsigned.ipa
+          python3 scripts/package-source.py "$GITHUB_WORKSPACE/ShenWall-project.zip"
+      - name: Upload IPA and ZIP
+        uses: actions/upload-artifact@v4
+        with:
+          name: ShenWall-build
+          path: |
+            ShenWall-unsigned.ipa
+            ShenWall-build.zip
+            ShenWall-project.zip
+          if-no-files-found: error
+      - name: Test signing validation
+        run: python3 -m unittest discover -s Tests/Signing -p 'test_*.py'
+      - name: Test descriptor replacement in temporary directories
+        run: |
+          swiftc ShenWall/WallpaperInstaller.swift Tests/WallpaperInstaller/main.swift -o "$RUNNER_TEMP/wallpaper-installer-tests"
+          if ! "$RUNNER_TEMP/wallpaper-installer-tests" > "$RUNNER_TEMP/installer-test.log" 2>&1; then
+            python3 -c 'import sys; print("::error::" + open(sys.argv[1], errors="replace").read()[:10000].replace("%", "%25").replace("\n", "%0A"))' "$RUNNER_TEMP/installer-test.log"
+            exit 1
+          fi
+      - name: Test ZIP extraction with safe fixtures
+        run: |
+          python3 Tests/TendiesZip/create_fixtures.py "$RUNNER_TEMP/shenwall-zip-fixtures"
+          swiftc ShenWall/TendiesZipExtractor.swift Tests/TendiesZip/main.swift -o "$RUNNER_TEMP/shenwall-zip-tests"
+          "$RUNNER_TEMP/shenwall-zip-tests" "$RUNNER_TEMP/shenwall-zip-fixtures"
+      - name: Test import storage and engine selection
+        run: |
+          swiftc ShenWall/TendiesZipExtractor.swift ShenWall/WallpaperImport.swift Tests/WallpaperImport/main.swift -o "$RUNNER_TEMP/import-tests"
+          "$RUNNER_TEMP/import-tests" "$RUNNER_TEMP/shenwall-zip-fixtures"
+          swiftc ShenWall/EngineManager.swift Tests/EngineManager/main.swift -o "$RUNNER_TEMP/engine-tests"
+          "$RUNNER_TEMP/engine-tests"
+      - name: Test XPC control reply handling
+        run: |
+          clang -fobjc-arc -framework Foundation -I ShenWall ShenWall/XPCProbe.m Tests/XPCProbe/main.m -o "$RUNNER_TEMP/xpc-probe-tests"
+          "$RUNNER_TEMP/xpc-probe-tests"
+
+  picker-ui-test:
+    runs-on: macos-26
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Select an available iPhone simulator
+        id: simulator
+        run: |
+          xcrun simctl list devices available --json > "$RUNNER_TEMP/devices.json"
+          id=$(python3 scripts/select-simulator.py "$RUNNER_TEMP/devices.json")
+          echo "id=$id" >> "$GITHUB_OUTPUT"
+      - name: Build simulator tests and prepare local Files fixture
+        run: |
+          id="${{ steps.simulator.outputs.id }}"
+          xcrun simctl boot "$id"
+          xcrun simctl bootstatus "$id" -b
+          xcodebuild build-for-testing -project ShenWall.xcodeproj -scheme ShenWallUITests \
+            -derivedDataPath "$RUNNER_TEMP/ui-derived" -destination "platform=iOS Simulator,id=$id" CODE_SIGNING_ALLOWED=NO
+          app="$RUNNER_TEMP/ui-derived/Build/Products/Debug-iphonesimulator/ShenWall.app"
+          xcrun simctl install "$id" "$app"
+          # A separate simulator-only app provides an external Files location.
+          # The app under test retains its unmodified shipping Info.plist.
+          cp -R "$app" "$RUNNER_TEMP/FixtureProvider.app"
+          /usr/libexec/PlistBuddy -c "Set :CFBundleIdentifier com.shenwall.fixtureprovider" "$RUNNER_TEMP/FixtureProvider.app/Info.plist"
+          /usr/libexec/PlistBuddy -c "Set :CFBundleDisplayName ShenWall Fixtures" "$RUNNER_TEMP/FixtureProvider.app/Info.plist"
+          /usr/libexec/PlistBuddy -c "Set :LSSupportsOpeningDocumentsInPlace true" "$RUNNER_TEMP/FixtureProvider.app/Info.plist"
+          xcrun simctl install "$id" "$RUNNER_TEMP/FixtureProvider.app"
+          container=$(xcrun simctl get_app_container "$id" com.shenwall.fixtureprovider data)
+          mkdir -p "$container/Documents/ImportFixtures"
+          python3 Tests/TendiesZip/create_fixtures.py "$RUNNER_TEMP/ui-fixtures"
+          cp "$RUNNER_TEMP/ui-fixtures/valid.tendies" "$container/Documents/ImportFixtures/valid.tendies"
+      - name: Test system picker presentation, local import and persistence
+        run: |
+          set -o pipefail
+          if xcodebuild test-without-building -project ShenWall.xcodeproj -scheme ShenWallUITests \
+            -derivedDataPath "$RUNNER_TEMP/ui-derived" \
+            -destination "platform=iOS Simulator,id=${{ steps.simulator.outputs.id }}" \
+            -resultBundlePath "$RUNNER_TEMP/ShenWallUITests.xcresult" \
+            CODE_SIGNING_ALLOWED=NO 2>&1 | tee "$RUNNER_TEMP/ui-test.log"; then
+            echo "Simulator UI tests passed"
+          else
+            python3 -c 'import sys; lines=open(sys.argv[1], errors="replace").read().splitlines(); print("\n".join("::error::"+x.replace("%", "%25") for x in lines if "error:" in x or "failed" in x.lower())[-12000:]); matches=[x for x in lines if any(k in x for k in ("ImportFixtures", "ShenWall", "On My iPhone", "NavigationBar", "valid.tendies", "CollectionView", "Button", "Sheet", "Alert", "Apply")) and ("0x" in x or "Attributes:" in x)]; print("\n".join("::notice::UI tree: "+x.replace("%", "%25") for x in matches[-60:]))' "$RUNNER_TEMP/ui-test.log"
+            exit 1
+          fi
+      - name: Upload UI test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ShenWall-picker-ui-results
+          path: ${{ runner.temp }}/ShenWallUITests.xcresult
+          if-no-files-found: ignore
