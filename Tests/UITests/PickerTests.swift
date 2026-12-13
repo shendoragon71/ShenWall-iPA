@@ -1,5 +1,6 @@
 import XCTest
 import UIKit
+import CoreImage
 
 final class PickerTests: XCTestCase {
     func testSystemPickerPresentsCancelsAndPresentsAgain() throws {
@@ -28,23 +29,40 @@ final class PickerTests: XCTestCase {
         let importButton = app.buttons["importWallpapers"]
         XCTAssertTrue(importButton.waitForExistence(timeout: 20))
         importButton.tap()
-        let browse = app.buttons["Browse"]
-        if browse.waitForExistence(timeout: 3) { browse.tap() }
-        let local = app.descendants(matching: .any).matching(identifier: "On My iPhone").firstMatch
-        XCTAssertTrue(local.waitForExistence(timeout: 15), app.debugDescription)
+        let filesApp = XCUIApplication(bundleIdentifier: "com.apple.DocumentsApp")
+        let browse = firstAvailable(app.buttons["Browse"], filesApp.buttons["Browse"], timeout: 3)
+        if browse.exists { browse.tap() }
+        let local = firstAvailable(
+            app.descendants(matching: .any).matching(identifier: "On My iPhone").firstMatch,
+            filesApp.descendants(matching: .any).matching(identifier: "On My iPhone").firstMatch,
+            timeout: 15
+        )
+        XCTAssertTrue(local.exists, "On My iPhone was not available. App: \(app.debugDescription) Files: \(filesApp.debugDescription)")
         local.tap()
-        let shenwall = app.descendants(matching: .any).matching(identifier: "ShenWall Fixtures").firstMatch
-        XCTAssertTrue(shenwall.waitForExistence(timeout: 15), app.debugDescription)
+        let shenwall = firstAvailable(
+            app.descendants(matching: .any).matching(identifier: "ShenWall Fixtures").firstMatch,
+            filesApp.descendants(matching: .any).matching(identifier: "ShenWall Fixtures").firstMatch,
+            timeout: 15
+        )
+        XCTAssertTrue(shenwall.exists, "Fixture app was not shown in Files. App: \(app.debugDescription) Files: \(filesApp.debugDescription)")
         shenwall.tap()
-        let fixtures = app.cells.matching(NSPredicate(format: "label BEGINSWITH %@", "ImportFixtures")).firstMatch
-        XCTAssertTrue(fixtures.waitForExistence(timeout: 15), app.debugDescription)
+        let fixtures = firstAvailable(
+            app.cells.matching(NSPredicate(format: "label BEGINSWITH %@", "ImportFixtures")).firstMatch,
+            filesApp.cells.matching(NSPredicate(format: "label BEGINSWITH %@", "ImportFixtures")).firstMatch,
+            timeout: 15
+        )
+        XCTAssertTrue(fixtures.exists, "Fixture folder was not found. App: \(app.debugDescription) Files: \(filesApp.debugDescription)")
         fixtures.tap()
-        let file = app.cells.matching(NSPredicate(format: "label BEGINSWITH %@", "valid.tendies")).firstMatch
-        XCTAssertTrue(file.waitForExistence(timeout: 15), app.debugDescription)
+        let file = firstAvailable(
+            app.cells.matching(NSPredicate(format: "label BEGINSWITH %@", "valid.tendies")).firstMatch,
+            filesApp.cells.matching(NSPredicate(format: "label BEGINSWITH %@", "valid.tendies")).firstMatch,
+            timeout: 15
+        )
+        XCTAssertTrue(file.exists, "Fixture archive was not found. App: \(app.debugDescription) Files: \(filesApp.debugDescription)")
         file.tap()
-        // Multi-select mode requires the system's Open confirmation.
-        let open = app.buttons["Open"]
-        if open.waitForExistence(timeout: 5) { open.tap() }
+        // A single-file picker may show Open as an explicit confirmation on some iOS versions.
+        let open = firstAvailable(app.buttons["Open"], filesApp.buttons["Open"], timeout: 5)
+        if open.exists { open.tap() }
         let success = app.staticTexts["File added to library."]
         XCTAssertTrue(success.waitForExistence(timeout: 30), app.debugDescription)
         app.terminate()
@@ -142,6 +160,12 @@ final class PickerTests: XCTestCase {
         }
     }
 
+    private func firstAvailable(_ primary: XCUIElement, _ alternate: XCUIElement, timeout: TimeInterval) -> XCUIElement {
+        if primary.waitForExistence(timeout: min(timeout, 2)) { return primary }
+        _ = alternate.waitForExistence(timeout: timeout)
+        return alternate
+    }
+
     private func distance(_ a: [Double], _ b: [Double]) -> Double {
         zip(a, b).map { abs($0 - $1) }.max() ?? 0
     }
@@ -153,23 +177,26 @@ final class PickerTests: XCTestCase {
         attachment.lifetime = .keepAlways
         add(attachment)
         let image = try XCTUnwrap(screenshot.image.cgImage)
-        // Sample at 3.5% of screen width, inside the display and outside the 20pt content inset, near the lower glow.
+        // Sample the same unobstructed lower-left edge on every tab, away from
+        // cards and system controls. CI normalizes screenshot pixel formats.
         let x = Int(Double(image.width) * 0.035)
-        let y = Int(Double(image.height) * 0.75)
-        let region = try XCTUnwrap(image.cropping(to: CGRect(x: x, y: y, width: 4, height: 4)))
-        var bytes = [UInt8](repeating: 0, count: 4 * 4 * 4)
-        let rendered = bytes.withUnsafeMutableBytes { buffer -> Bool in
-            guard let context = CGContext(data: buffer.baseAddress, width: 4, height: 4,
-                                          bitsPerComponent: 8, bytesPerRow: 16,
-                                          space: CGColorSpaceCreateDeviceRGB(),
-                                          bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue) else { return false }
-            context.draw(region, in: CGRect(x: 0, y: 0, width: 4, height: 4))
-            return true
+        let y = Int(Double(image.height) * 0.25) // Core Image uses a bottom-left origin.
+        let extent = CGRect(x: x, y: y, width: 4, height: 4)
+        let region = CIImage(cgImage: image).cropped(to: extent)
+        let average = region.applyingFilter("CIAreaAverage", parameters: [kCIInputExtentKey: CIVector(cgRect: extent)])
+        let colorSpace = CGColorSpaceCreateDeviceRGB()
+        let context = CIContext(options: [.workingColorSpace: colorSpace, .outputColorSpace: colorSpace])
+        var pixel = [UInt8](repeating: 0, count: 4)
+        pixel.withUnsafeMutableBytes { buffer in
+            context.render(average,
+                           toBitmap: buffer.baseAddress!,
+                           rowBytes: 4,
+                           bounds: CGRect(x: 0, y: 0, width: 1, height: 1),
+                           format: .RGBA8,
+                           colorSpace: colorSpace)
         }
-        XCTAssertTrue(rendered)
-        let rgb = (0..<3).map { channel in
-            (0..<16).reduce(0.0) { $0 + Double(bytes[$1 * 4 + channel]) } / 16
-        }
+        let rgb = pixel.prefix(3).map(Double.init)
+        XCTAssertGreaterThan(rgb.max() ?? 0, 2, "Sample was black/transparent instead of the app canvas: \(rgb)")
         print("Theme edge \(name): RGB \(rgb)")
         return rgb
     }
