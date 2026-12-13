@@ -7,8 +7,26 @@ private enum ShenTheme {
     static let panel = Color(red: 0.078, green: 0.090, blue: 0.125)
 }
 
-private enum StudioTab: Hashable {
+private enum StudioTab: String, CaseIterable, Hashable, Identifiable {
     case home, engine, settings, logs
+
+    var id: String { rawValue }
+    var title: LocalizedStringKey {
+        switch self {
+        case .home: return "tab_home"
+        case .engine: return "tab_engine"
+        case .settings: return "tab_settings"
+        case .logs: return "tab_logs"
+        }
+    }
+    var symbol: String {
+        switch self {
+        case .home: return "photo.on.rectangle.angled"
+        case .engine: return "bolt.horizontal.circle"
+        case .settings: return "slider.horizontal.3"
+        case .logs: return "text.alignleft"
+        }
+    }
 }
 
 struct ContentView: View {
@@ -37,31 +55,12 @@ struct ContentView: View {
             background
             VStack(spacing: 0) {
                 header.padding(.horizontal, 22).padding(.top, 8)
-                TabView(selection: $tab) {
-                    home.tabItem { Label("tab_home", systemImage: "photo.on.rectangle.angled") }.tag(StudioTab.home)
-                    engine.tabItem { Label("tab_engine", systemImage: "bolt.horizontal.circle") }.tag(StudioTab.engine)
-                    settings.tabItem { Label("tab_settings", systemImage: "slider.horizontal.3") }.tag(StudioTab.settings)
-                    logs.tabItem { Label("tab_logs", systemImage: "text.alignleft") }.tag(StudioTab.logs)
-                }
-                .modifier(TransparentTabBar())
-                .tint(accent)
-                .animation(reduceMotion ? nil : .easeInOut(duration: 0.22), value: tab)
+                tabPages
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
         }
-        .overlay(alignment: .bottomTrailing) {
-            Button {
-                haptic()
-                library.appendLog("Import: button pressed; presenting system document picker")
-                showImporter = true
-            } label: {
-                Image(systemName: "plus").font(.system(size: 21, weight: .semibold))
-                    .frame(width: 52, height: 52).contentShape(Circle())
-            }
-            .modifier(FloatingImportGlass(accent: accent, reduceTransparency: reduceTransparency))
-            .disabled(library.isBusy)
-            .accessibilityLabel(Text("import_button"))
-            .accessibilityIdentifier("floatingImport")
-            .padding(.trailing, 20).padding(.bottom, 72)
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            bottomNavigation
         }
         .preferredColorScheme(.dark)
         .tint(accent)
@@ -104,6 +103,126 @@ struct ContentView: View {
                 showRefreshHelp = true
             }
         }
+    }
+
+    private var tabPages: some View {
+        ZStack {
+            tabPage(home, isActive: tab == .home)
+            tabPage(engine, isActive: tab == .engine)
+            tabPage(settings, isActive: tab == .settings)
+            tabPage(logs, isActive: tab == .logs)
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+    }
+
+    private func tabPage<Content: View>(_ content: Content, isActive: Bool) -> some View {
+        content
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .opacity(isActive ? 1 : 0)
+            .allowsHitTesting(isActive)
+            .accessibilityHidden(!isActive)
+            .zIndex(isActive ? 1 : 0)
+    }
+
+    private var bottomNavigation: some View {
+        HStack(spacing: 12) {
+            navigationPill
+                .frame(maxWidth: .infinity)
+            importButton
+        }
+        .frame(maxWidth: 760)
+        .padding(.horizontal, 18)
+        .padding(.top, 8)
+        .padding(.bottom, 8)
+        .frame(maxWidth: .infinity)
+    }
+
+    @ViewBuilder
+    private var navigationPill: some View {
+        #if compiler(>=6.2)
+        if #available(iOS 26.0, *), !reduceTransparency {
+            GlassEffectContainer(spacing: 10) {
+                navigationItems
+                    .padding(5)
+                    .modifier(FloatingTabBarGlass(accent: accent, reduceTransparency: false))
+            }
+        } else {
+            navigationItems
+                .padding(5)
+                .modifier(FloatingTabBarGlass(accent: accent, reduceTransparency: reduceTransparency))
+        }
+        #else
+        navigationItems
+            .padding(5)
+            .modifier(FloatingTabBarGlass(accent: accent, reduceTransparency: reduceTransparency))
+        #endif
+    }
+
+    private var navigationItems: some View {
+        HStack(spacing: 2) {
+            ForEach(StudioTab.allCases) { item in
+                Button { selectTab(item) } label: {
+                    VStack(spacing: 4) {
+                        Image(systemName: item.symbol)
+                            .font(.system(size: 21, weight: tab == item ? .semibold : .regular))
+                            .frame(height: 25)
+                        Text(item.title)
+                            .font(.caption2.weight(tab == item ? .semibold : .medium))
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.8)
+                    }
+                    .foregroundStyle(tab == item ? Color.white : Color.white.opacity(0.62))
+                    .frame(maxWidth: .infinity)
+                    .frame(height: 60)
+                    .contentShape(Capsule())
+                    .modifier(FloatingTabItemGlass(accent: accent, isSelected: tab == item,
+                                                   reduceTransparency: reduceTransparency))
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(Text(item.title))
+                .accessibilityIdentifier("tab-" + item.rawValue)
+                .accessibilityValue(Text(tab == item ? "theme_selected" : "theme_not_selected"))
+                .accessibilityAddTraits(tab == item ? .isSelected : [])
+            }
+        }
+    }
+
+    private var importButton: some View {
+        Button {
+            haptic()
+            library.appendLog("Import: button pressed; presenting system document picker")
+            showImporter = true
+        } label: {
+            Image(systemName: "plus")
+                .font(.system(size: 24, weight: .medium))
+                .frame(width: 62, height: 62)
+                .contentShape(Circle())
+        }
+        .modifier(FloatingImportGlass(accent: accent, reduceTransparency: reduceTransparency))
+        .disabled(library.isBusy)
+        .accessibilityLabel(Text("import_button"))
+        .accessibilityIdentifier("floatingImport")
+    }
+
+    private func selectTab(_ destination: StudioTab) {
+        guard tab != destination else { return }
+        if reduceMotion {
+            tab = destination
+        } else {
+            withAnimation(.spring(response: 0.34, dampingFraction: 0.82)) {
+                tab = destination
+            }
+        }
+        haptic()
+    }
+
+    private func autoConnectEngineIfNeeded() {
+        guard tab == .engine,
+              library.engineManager.mode == .automatic,
+              library.engineManager.status == .notChecked,
+              !library.isBusy else { return }
+        library.appendLog("Engine: automatic discovery started")
+        library.connect()
     }
 
     // The original graphite canvas, with softly layered theme-aware light.
@@ -154,7 +273,7 @@ struct ContentView: View {
                 Text("Wallpaper Studio").font(.system(size: 11, weight: .medium)).foregroundStyle(.secondary)
             }
             Spacer(minLength: 8)
-            Button { tab = .engine; haptic() } label: {
+            Button { selectTab(.engine) } label: {
                 HStack(spacing: 6) {
                     headerIndicator
                     Text(library.isBusy ? "header_busy" : "header_ready")
@@ -289,7 +408,7 @@ struct ContentView: View {
                         Label("PosterBoard", systemImage: "rectangle.stack.fill").frame(maxWidth: .infinity)
                     }.buttonStyle(CardButtonStyle(accent: accent, highlight: palette.highlight)).disabled(library.isBusy)
                 }
-                Button { tab = .engine; haptic() } label: {
+                Button { selectTab(.engine) } label: {
                     HStack(spacing: 8) {
                         Circle().fill(library.isConnected ? Color.green : accent).frame(width: 7, height: 7)
                         Text(library.isConnected ? "engine_connected" : "engine_disconnected").foregroundStyle(.secondary)
@@ -297,7 +416,7 @@ struct ContentView: View {
                         Text("diagnostics").foregroundStyle(.white)
                     }.font(.caption.weight(.medium)).padding(.vertical, 4).contentShape(Rectangle())
                 }.buttonStyle(.plain)
-            }.padding(.horizontal, 20).padding(.top, 12).padding(.bottom, 90)
+            }.padding(.horizontal, 20).padding(.top, 12).padding(.bottom, 24)
                 .frame(maxWidth: 760).frame(maxWidth: .infinity)
         }
         .scrollContentBackground(.hidden).background(Color.clear)
@@ -340,18 +459,16 @@ struct ContentView: View {
                     }
                 }
                 if !library.statusMessage.isEmpty { statusCard }
-                Button { tab = .logs; haptic() } label: {
+                Button { selectTab(.logs) } label: {
                     Label("view_logs", systemImage: "text.alignleft").font(.caption).foregroundStyle(.secondary)
                 }
-            }.padding(.horizontal, 20).padding(.top, 12).padding(.bottom, 90)
+            }.padding(.horizontal, 20).padding(.top, 12).padding(.bottom, 24)
                 .frame(maxWidth: 760).frame(maxWidth: .infinity)
         }
         .scrollContentBackground(.hidden).background(Color.clear)
-        .onAppear {
-            if library.engineManager.mode == .automatic && library.engineManager.status == .notChecked && !library.isBusy {
-                library.appendLog("Engine: automatic discovery started")
-                library.connect()
-            }
+        .onAppear { autoConnectEngineIfNeeded() }
+        .onChange(of: tab) { destination in
+            if destination == .engine { autoConnectEngineIfNeeded() }
         }
     }
 
@@ -390,8 +507,11 @@ struct ContentView: View {
                     VStack(alignment: .leading, spacing: 14) {
                         Label("appearance_heading", systemImage: "paintpalette.fill").font(.caption.bold()).foregroundStyle(accent)
                         Text("color_theme").font(.subheadline.bold())
-                        LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 10) {
-                            ForEach(ShenWallPalette.allCases) { option in accentOption(option) }
+                        ScrollView(.horizontal, showsIndicators: false) {
+                            HStack(spacing: 9) {
+                                ForEach(ShenWallPalette.allCases) { option in accentOption(option) }
+                            }
+                            .padding(.vertical, 2)
                         }
                     }
                 }
@@ -419,7 +539,7 @@ struct ContentView: View {
                         Text("system_risk").font(.footnote).foregroundStyle(.secondary)
                     }
                 }
-            }.padding(.horizontal, 20).padding(.top, 12).padding(.bottom, 90)
+            }.padding(.horizontal, 20).padding(.top, 12).padding(.bottom, 24)
                 .frame(maxWidth: 760).frame(maxWidth: .infinity)
         }
         .scrollContentBackground(.hidden).background(Color.clear)
@@ -446,7 +566,7 @@ struct ContentView: View {
             Button(role: .destructive) { haptic(); library.clearLogs() } label: {
                 Label("clear_logs", systemImage: "trash").font(.caption)
             }.disabled(library.logs.isEmpty)
-        }.padding(.horizontal, 20).padding(.top, 12).padding(.bottom, 82)
+        }.padding(.horizontal, 20).padding(.top, 12).padding(.bottom, 24)
             .frame(maxWidth: 760).frame(maxWidth: .infinity, maxHeight: .infinity)
             .background(Color.clear)
     }
@@ -490,10 +610,9 @@ struct ContentView: View {
                 Circle().fill(option.accent).frame(width: 10, height: 10)
                     .shadow(color: option.accent.opacity(selected ? 0.8 : 0), radius: 6)
                 Text(option.title).font(.system(size: 12, weight: .semibold, design: .rounded)).lineLimit(1)
-                Spacer(minLength: 0)
                 if selected { Image(systemName: "checkmark").font(.caption.bold()).foregroundStyle(option.accent) }
             }
-            .padding(.horizontal, 12).padding(.vertical, 12).frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.horizontal, 12).padding(.vertical, 12).fixedSize(horizontal: true, vertical: false)
             .modifier(ThemeOptionGlass(accent: option.accent, isSelected: selected, reduceTransparency: reduceTransparency))
             .overlay(Capsule().strokeBorder(selected ? option.accent : Color.white.opacity(0.10), lineWidth: selected ? 1.3 : 0.7))
             .shadow(color: option.accent.opacity(selected && !reduceTransparency ? 0.22 : 0), radius: 9)
@@ -547,13 +666,56 @@ struct ContentView: View {
     }
 }
 
-// Keep the native iOS 26 glass tab bar; older systems use the transparent toolbar.
-private struct TransparentTabBar: ViewModifier {
+private struct FloatingTabBarGlass: ViewModifier {
+    let accent: Color
+    let reduceTransparency: Bool
+
     @ViewBuilder func body(content: Content) -> some View {
-        if #available(iOS 26.0, *) {
-            content
+        #if compiler(>=6.2)
+        if #available(iOS 26.0, *), !reduceTransparency {
+            content.glassEffect(.regular.tint(.white.opacity(0.055)), in: Capsule())
+                .overlay(Capsule().strokeBorder(accent.opacity(0.18), lineWidth: 0.8))
         } else {
-            content.toolbarBackground(.hidden, for: .tabBar)
+            fallback(content)
+        }
+        #else
+        fallback(content)
+        #endif
+    }
+
+    private func fallback(_ content: Content) -> some View {
+        content
+            .background(reduceTransparency ? AnyShapeStyle(ShenTheme.panel) : AnyShapeStyle(.ultraThinMaterial), in: Capsule())
+            .overlay(Capsule().strokeBorder(.white.opacity(0.16), lineWidth: 0.8))
+    }
+}
+
+private struct FloatingTabItemGlass: ViewModifier {
+    let accent: Color
+    let isSelected: Bool
+    let reduceTransparency: Bool
+
+    @ViewBuilder func body(content: Content) -> some View {
+        #if compiler(>=6.2)
+        if #available(iOS 26.0, *), !reduceTransparency {
+            if isSelected {
+                content.glassEffect(.regular.tint(accent.opacity(0.22)).interactive(), in: Capsule())
+            } else {
+                content
+            }
+        } else {
+            fallback(content)
+        }
+        #else
+        fallback(content)
+        #endif
+    }
+
+    private func fallback(_ content: Content) -> some View {
+        content.background {
+            if isSelected {
+                Capsule().fill(accent.opacity(reduceTransparency ? 0.30 : 0.18))
+            }
         }
     }
 }

@@ -80,7 +80,7 @@ final class PickerTests: XCTestCase {
         let app = XCUIApplication()
         app.launchArguments += ["-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
         app.launch()
-        let settings = app.tabBars.buttons["Settings"]
+        let settings = app.buttons["tab-settings"]
         XCTAssertTrue(settings.waitForExistence(timeout: 20), app.debugDescription)
         settings.tap()
         let red = app.buttons["theme-red"]
@@ -90,13 +90,14 @@ final class PickerTests: XCTestCase {
         for id in ["red", "raspberry", "purple", "orange"] {
             let choice = app.buttons["theme-" + id]
             if !choice.isHittable { app.swipeUp() }
+            if !choice.isHittable { app.swipeLeft() }
             XCTAssertTrue(choice.waitForExistence(timeout: 10), app.debugDescription)
             choice.tap()
             XCTAssertEqual(choice.value as? String, "Selected", app.debugDescription)
         }
         app.terminate()
         app.launch()
-        let settingsAgain = app.tabBars.buttons["Settings"]
+        let settingsAgain = app.buttons["tab-settings"]
         XCTAssertTrue(settingsAgain.waitForExistence(timeout: 15))
         settingsAgain.tap()
         let orange = app.buttons["theme-orange"]
@@ -108,8 +109,8 @@ final class PickerTests: XCTestCase {
         let app = XCUIApplication()
         app.launchArguments += ["-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
         app.launch()
-        for title in ["Engine", "Settings", "Logs", "Home"] {
-            let tab = app.tabBars.buttons[title]
+        for id in ["engine", "settings", "logs", "home"] {
+            let tab = app.buttons["tab-" + id]
             XCTAssertTrue(tab.waitForExistence(timeout: 20), app.debugDescription)
             tab.tap()
             XCTAssertTrue(tab.isSelected, app.debugDescription)
@@ -124,37 +125,38 @@ final class PickerTests: XCTestCase {
         let app = XCUIApplication()
         app.launchArguments += ["-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
         app.launch()
-        let settings = app.tabBars.buttons["Settings"]
+        let settings = app.buttons["tab-settings"]
         XCTAssertTrue(settings.waitForExistence(timeout: 20))
         settings.tap()
         let red = app.buttons["theme-red"]
         XCTAssertTrue(red.waitForExistence(timeout: 15))
         red.tap()
         XCTAssertEqual(red.value as? String, "Selected")
-        app.tabBars.buttons["Home"].tap()
+        app.buttons["tab-home"].tap()
         sleep(1)
         let redRGB = try edgeSample(app: app, name: "red-home")
 
         settings.tap()
         let purple = app.buttons["theme-purple"]
         if !purple.isHittable { app.swipeUp() }
+        if !purple.isHittable { app.swipeLeft() }
         XCTAssertTrue(purple.waitForExistence(timeout: 15))
         purple.tap()
         XCTAssertEqual(purple.value as? String, "Selected")
-        app.tabBars.buttons["Home"].tap()
+        app.buttons["tab-home"].tap()
         sleep(1)
         let purpleRGB = try edgeSample(app: app, name: "purple-home")
         XCTAssertGreaterThan(distance(redRGB, purpleRGB), 0.0,
                              "Theme did not recolor the background: red=\(redRGB), purple=\(purpleRGB)")
-        for tab in ["Engine", "Settings", "Logs"] {
-            let button = app.tabBars.buttons[tab]
+        for id in ["engine", "settings", "logs"] {
+            let button = app.buttons["tab-" + id]
             XCTAssertTrue(button.waitForExistence(timeout: 10))
             button.tap()
             XCTAssertTrue(button.isSelected)
             sleep(1)
-            let sample = try edgeSample(app: app, name: "purple-\(tab)")
+            let sample = try edgeSample(app: app, name: "purple-\(id)")
             XCTAssertLessThan(distance(purpleRGB, sample), 12.0,
-                              "Background changed or was obscured on \(tab): home=\(purpleRGB), tab=\(sample)")
+                              "Background changed or was obscured on \(id): home=\(purpleRGB), tab=\(sample)")
         }
         app.terminate()
     }
