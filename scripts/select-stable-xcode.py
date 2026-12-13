@@ -1,10 +1,20 @@
 #!/usr/bin/env python3
-"""Select an installed stable Xcode 26.x, including Codemagic's active Xcode."""
+"""Select a supported installed stable Xcode, including Codemagic's active Xcode."""
 from pathlib import Path
+import argparse
 import os
 import re
 import subprocess
 import sys
+
+parser = argparse.ArgumentParser()
+parser.add_argument(
+    "--allow-xcode-27.2",
+    dest="allow_xcode_27_2",
+    action="store_true",
+    help="Allow Xcode 27.2 when the caller has confirmed it is installed and stable.",
+)
+args = parser.parse_args()
 
 VERSION_PATTERN = re.compile(r"^Xcode\s+(\d+(?:\.\d+)*)\b", re.MULTILINE)
 applications = Path(os.environ.get("XCODE_APPS_PATH", "/Applications"))
@@ -12,9 +22,9 @@ applications = Path(os.environ.get("XCODE_APPS_PATH", "/Applications"))
 # Codemagic commonly exposes the selected Xcode as Xcode.app (or through
 # DEVELOPER_DIR), rather than naming it Xcode_26.x.app as GitHub runners do.
 developer_dirs: set[Path] = set()
-for value in (os.environ.get("DEVELOPER_DIR"),):
-    if value:
-        developer_dirs.add(Path(value))
+value = os.environ.get("DEVELOPER_DIR")
+if value:
+    developer_dirs.add(Path(value))
 try:
     selected = subprocess.run(
         ["xcode-select", "-p"], check=True, capture_output=True, text=True
@@ -54,15 +64,18 @@ for developer_dir in developer_dirs:
     version_text = match.group(1)
     observed_versions.add(version_text)
     version = tuple(int(component) for component in version_text.split("."))
-    if version[0] == 26:
+    is_supported_26 = version[0] == 26
+    is_confirmed_27_2 = args.allow_xcode_27_2 and version == (27, 2)
+    if is_supported_26 or is_confirmed_27_2:
         app_path = developer_dir.parents[1]
         candidates[version] = app_path
 
 if not candidates:
     details = ", ".join(sorted(observed_versions)) or "none detected"
+    allowed = "26.x" + (" or 27.2" if args.allow_xcode_27_2 else "")
     print(
-        f"No installed stable Xcode 26.x was found. Detected Xcode versions: {details}. "
-        "Check the Codemagic Xcode image and DEVELOPER_DIR.",
+        f"No installed supported stable Xcode {allowed} was found. "
+        f"Detected Xcode versions: {details}. Check the Codemagic Xcode image and DEVELOPER_DIR.",
         file=sys.stderr,
     )
     sys.exit(1)

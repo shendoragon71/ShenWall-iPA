@@ -10,14 +10,14 @@ workflows:
         XCODE_SCHEME: ShenWall
         BUNDLE_ID: com.shenwall.app
     scripts:
-      - name: Select stable Xcode 26 and verify the iOS project
+      - name: Select installed Xcode 26 or confirmed 27.2 and verify the iOS project
         script: |
           set -euo pipefail
           arch="$(uname -m)"
           echo "Runner architecture: $arch"
           test "$arch" = arm64 || { echo "Expected Apple Silicon ARM64, found $arch"; exit 1; }
 
-          selected_xcode="$(python3 scripts/select-stable-xcode.py)"
+          selected_xcode="$(python3 scripts/select-stable-xcode.py --allow-xcode-27.2)"
           echo "Selecting $selected_xcode"
           export DEVELOPER_DIR="$selected_xcode/Contents/Developer"
           xcodebuild -version
