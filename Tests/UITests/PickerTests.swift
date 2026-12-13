@@ -29,39 +29,37 @@ final class PickerTests: XCTestCase {
         let importButton = app.buttons["importWallpapers"]
         XCTAssertTrue(importButton.waitForExistence(timeout: 20))
         importButton.tap()
-        let filesApp = XCUIApplication(bundleIdentifier: "com.apple.DocumentsApp")
-        let browse = firstAvailable(app.buttons["Browse"], filesApp.buttons["Browse"], timeout: 3)
+        let systemUI = XCUIApplication(bundleIdentifier: "com.apple.springboard")
+        let cancel = firstAvailable([app.buttons["Cancel"], systemUI.buttons["Cancel"]], timeout: 10)
+        XCTAssertTrue(cancel.exists, "The system document picker did not appear. App: \(app.debugDescription) System UI: \(systemUI.debugDescription)")
+        let browse = firstAvailable([app.buttons["Browse"], systemUI.buttons["Browse"]], timeout: 3)
         if browse.exists { browse.tap() }
-        let local = firstAvailable(
+        let local = firstAvailable([
             app.descendants(matching: .any).matching(identifier: "On My iPhone").firstMatch,
-            filesApp.descendants(matching: .any).matching(identifier: "On My iPhone").firstMatch,
-            timeout: 15
-        )
-        XCTAssertTrue(local.exists, "On My iPhone was not available. App: \(app.debugDescription) Files: \(filesApp.debugDescription)")
+            systemUI.descendants(matching: .any).matching(identifier: "On My iPhone").firstMatch
+        ], timeout: 15)
+        XCTAssertTrue(local.exists, "On My iPhone was not available. App: \(app.debugDescription) System UI: \(systemUI.debugDescription)")
         local.tap()
-        let shenwall = firstAvailable(
+        let shenwall = firstAvailable([
             app.descendants(matching: .any).matching(identifier: "ShenWall Fixtures").firstMatch,
-            filesApp.descendants(matching: .any).matching(identifier: "ShenWall Fixtures").firstMatch,
-            timeout: 15
-        )
-        XCTAssertTrue(shenwall.exists, "Fixture app was not shown in Files. App: \(app.debugDescription) Files: \(filesApp.debugDescription)")
+            systemUI.descendants(matching: .any).matching(identifier: "ShenWall Fixtures").firstMatch
+        ], timeout: 15)
+        XCTAssertTrue(shenwall.exists, "Fixture app was not shown in Files. App: \(app.debugDescription) System UI: \(systemUI.debugDescription)")
         shenwall.tap()
-        let fixtures = firstAvailable(
+        let fixtures = firstAvailable([
             app.cells.matching(NSPredicate(format: "label BEGINSWITH %@", "ImportFixtures")).firstMatch,
-            filesApp.cells.matching(NSPredicate(format: "label BEGINSWITH %@", "ImportFixtures")).firstMatch,
-            timeout: 15
-        )
-        XCTAssertTrue(fixtures.exists, "Fixture folder was not found. App: \(app.debugDescription) Files: \(filesApp.debugDescription)")
+            systemUI.cells.matching(NSPredicate(format: "label BEGINSWITH %@", "ImportFixtures")).firstMatch
+        ], timeout: 15)
+        XCTAssertTrue(fixtures.exists, "Fixture folder was not found. App: \(app.debugDescription) System UI: \(systemUI.debugDescription)")
         fixtures.tap()
-        let file = firstAvailable(
+        let file = firstAvailable([
             app.cells.matching(NSPredicate(format: "label BEGINSWITH %@", "valid.tendies")).firstMatch,
-            filesApp.cells.matching(NSPredicate(format: "label BEGINSWITH %@", "valid.tendies")).firstMatch,
-            timeout: 15
-        )
-        XCTAssertTrue(file.exists, "Fixture archive was not found. App: \(app.debugDescription) Files: \(filesApp.debugDescription)")
+            systemUI.cells.matching(NSPredicate(format: "label BEGINSWITH %@", "valid.tendies")).firstMatch
+        ], timeout: 15)
+        XCTAssertTrue(file.exists, "Fixture archive was not found. App: \(app.debugDescription) System UI: \(systemUI.debugDescription)")
         file.tap()
         // A single-file picker may show Open as an explicit confirmation on some iOS versions.
-        let open = firstAvailable(app.buttons["Open"], filesApp.buttons["Open"], timeout: 5)
+        let open = firstAvailable([app.buttons["Open"], systemUI.buttons["Open"]], timeout: 5)
         if open.exists { open.tap() }
         let success = app.staticTexts["File added to library."]
         XCTAssertTrue(success.waitForExistence(timeout: 30), app.debugDescription)
@@ -160,10 +158,11 @@ final class PickerTests: XCTestCase {
         }
     }
 
-    private func firstAvailable(_ primary: XCUIElement, _ alternate: XCUIElement, timeout: TimeInterval) -> XCUIElement {
-        if primary.waitForExistence(timeout: min(timeout, 2)) { return primary }
-        _ = alternate.waitForExistence(timeout: timeout)
-        return alternate
+    private func firstAvailable(_ candidates: [XCUIElement], timeout: TimeInterval) -> XCUIElement {
+        for (index, candidate) in candidates.enumerated() {
+            if candidate.waitForExistence(timeout: index == 0 ? min(timeout, 2) : timeout) { return candidate }
+        }
+        return candidates[candidates.count - 1]
     }
 
     private func distance(_ a: [Double], _ b: [Double]) -> Double {
@@ -179,16 +178,18 @@ final class PickerTests: XCTestCase {
         let image = try XCTUnwrap(screenshot.image.cgImage)
         // Sample the same unobstructed lower-left edge on every tab, away from
         // cards and system controls. CI normalizes screenshot pixel formats.
-        let x = Int(Double(image.width) * 0.035)
-        let y = Int(Double(image.height) * 0.25) // Core Image uses a bottom-left origin.
+        let x = Int(Double(image.width) * 0.01)
+        let y = Int(Double(image.height) * 0.50) // Center vertically; the narrow edge stays outside page content.
         let extent = CGRect(x: x, y: y, width: 4, height: 4)
         let region = CIImage(cgImage: image).cropped(to: extent)
         let average = region.applyingFilter("CIAreaAverage", parameters: [kCIInputExtentKey: CIVector(cgRect: extent)])
         let colorSpace = CGColorSpaceCreateDeviceRGB()
         let context = CIContext(options: [.workingColorSpace: colorSpace, .outputColorSpace: colorSpace])
+        let outputExtent = average.extent
+        let normalizedAverage = average.transformed(by: CGAffineTransform(translationX: -outputExtent.minX, y: -outputExtent.minY))
         var pixel = [UInt8](repeating: 0, count: 4)
         pixel.withUnsafeMutableBytes { buffer in
-            context.render(average,
+            context.render(normalizedAverage,
                            toBitmap: buffer.baseAddress!,
                            rowBytes: 4,
                            bounds: CGRect(x: 0, y: 0, width: 1, height: 1),
@@ -196,6 +197,7 @@ final class PickerTests: XCTestCase {
                            colorSpace: colorSpace)
         }
         let rgb = pixel.prefix(3).map(Double.init)
+        print("CI sample image=\(image.width)x\(image.height), input=\(extent), output=\(outputExtent), bitmap=\(pixel)")
         XCTAssertGreaterThan(rgb.max() ?? 0, 2, "Sample was black/transparent instead of the app canvas: \(rgb)")
         print("Theme edge \(name): RGB \(rgb)")
         return rgb
