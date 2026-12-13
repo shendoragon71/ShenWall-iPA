@@ -1,0 +1,82 @@
+workflows:
+  shenwall_unsigned_ipa:
+    name: ShenWall unsigned iOS IPA
+    max_build_duration: 60
+    instance_type: mac_mini_m2
+    environment:
+      xcode: latest
+      vars:
+        XCODE_PROJECT: ShenWall.xcodeproj
+        XCODE_SCHEME: ShenWall
+        BUNDLE_ID: com.shenwall.app
+    scripts:
+      - name: Select stable Xcode 26 and verify the iOS project
+        script: |
+          set -euo pipefail
+          arch="$(uname -m)"
+          echo "Runner architecture: $arch"
+          test "$arch" = arm64 || { echo "Expected Apple Silicon ARM64, found $arch"; exit 1; }
+
+          selected_xcode="$(python3 scripts/select-stable-xcode.py)"
+          echo "Selecting $selected_xcode"
+          export DEVELOPER_DIR="$selected_xcode/Contents/Developer"
+          xcodebuild -version
+
+          xcodebuild -list -project "$XCODE_PROJECT" -json > "$CM_BUILD_DIR/xcode-project.json"
+          python3 - "$CM_BUILD_DIR/xcode-project.json" <<'PY'
+          import json
+          import sys
+          with open(sys.argv[1], encoding="utf-8") as stream:
+              data = json.load(stream)
+          schemes = data.get("project", {}).get("schemes", [])
+          if "ShenWall" not in schemes:
+              raise SystemExit(f"Scheme ShenWall not found; available: {schemes}")
+          print("Scheme verified: ShenWall")
+          PY
+
+          sdk="$(xcrun --sdk iphoneos --show-sdk-version)"
+          deployment="$(xcodebuild -project "$XCODE_PROJECT" -scheme "$XCODE_SCHEME" -configuration Release -showBuildSettings | awk '/IPHONEOS_DEPLOYMENT_TARGET =/ { print $3; exit }')"
+          echo "iPhoneOS SDK: $sdk; deployment target: $deployment"
+          python3 - "$sdk" "$deployment" <<'PY'
+          import sys
+          sdk = tuple(int(part) for part in sys.argv[1].split("."))
+          target = tuple(int(part) for part in sys.argv[2].split("."))
+          if sdk[0] < 26:
+              raise SystemExit(f"Expected iOS 26 SDK or newer, found {sys.argv[1]}")
+          if target > sdk:
+              raise SystemExit(f"Deployment target {sys.argv[2]} exceeds iOS SDK {sys.argv[1]}")
+          PY
+
+      - name: Archive and package the unsigned IPA
+        script: |
+          set -euo pipefail
+          python3 scripts/validate_ipa.py bundle-id "$BUNDLE_ID"
+          archive_path="$CM_BUILD_DIR/ShenWall.xcarchive"
+          xcodebuild \
+            -project "$XCODE_PROJECT" \
+            -scheme "$XCODE_SCHEME" \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            -archivePath "$archive_path" \
+            CODE_SIGNING_ALLOWED=NO \
+            "PRODUCT_BUNDLE_IDENTIFIER=$BUNDLE_ID" \
+            archive
+
+          app="$archive_path/Products/Applications/ShenWall.app"
+          binary="$app/ShenWall"
+          xcrun lipo "$binary" -verify_arch arm64
+
+          package="$CM_BUILD_DIR/ipa-package"
+          mkdir -p "$package/Payload"
+          cp -R "$app" "$package/Payload/"
+          (cd "$package" && zip -qr "$CM_BUILD_DIR/ShenWall-unsigned.ipa" Payload)
+          python3 scripts/validate_ipa.py ipa "$CM_BUILD_DIR/ShenWall-unsigned.ipa" --bundle-id "$BUNDLE_ID"
+          (cd "$CM_BUILD_DIR" && zip -q ShenWall-build.zip ShenWall-unsigned.ipa)
+          python3 scripts/package-source.py "$CM_BUILD_DIR/ShenWall-project.zip"
+
+    artifacts:
+      - $CM_BUILD_DIR/ShenWall-unsigned.ipa
+      - $CM_BUILD_DIR/ShenWall-build.zip
+      - $CM_BUILD_DIR/ShenWall-project.zip
+      - /tmp/xcodebuild_logs/*.log

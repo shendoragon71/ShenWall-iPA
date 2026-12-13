@@ -1,0 +1,12 @@
+.DS_Store
+**/xcuserdata/
+*.xcuserstate
+DerivedData/
+build/
+*.xcarchive/
+*.ipa
+ShenWall-build.zip
+package/
+ShenWall-project.zip
+__pycache__/
+*.py[cod]
