@@ -18,6 +18,14 @@ struct PasscodeThemesView: View {
         library.themes.first { $0.id == selectedID } ?? library.themes.first
     }
 
+    private var importContentTypes: [UTType] {
+        var types: [UTType] = [.zip]
+        if let type = UTType(filenameExtension: "passthm") { types.insert(type, at: 0) }
+        if let type = UTType(filenameExtension: "pastthm") { types.insert(type, at: 1) }
+        if let type = UTType(filenameExtension: "passtheme") { types.insert(type, at: 2) }
+        return types
+    }
+
     var body: some View {
         ScrollView(showsIndicators: false) {
             VStack(alignment: .leading, spacing: 16) {
@@ -132,7 +140,7 @@ struct PasscodeThemesView: View {
             Text("passcode_delete_detail")
         }
         .animation(reduceMotion ? nil : .easeInOut(duration: 0.22), value: library.themes.count)
-        .fileImporter(isPresented: $showImporter, allowedContentTypes: [.item], allowsMultipleSelection: false) { result in
+        .fileImporter(isPresented: $showImporter, allowedContentTypes: importContentTypes, allowsMultipleSelection: false) { result in
             switch result {
             case .success(let urls):
                 if let url = urls.first { library.add(url: url) }

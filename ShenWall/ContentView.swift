@@ -33,6 +33,7 @@ enum StudioTab: String, CaseIterable, Hashable, Identifiable {
 
 struct ContentView: View {
     @EnvironmentObject private var library: WallpaperLibrary
+    @EnvironmentObject private var passcodeLibrary: PasscodeThemeLibrary
     @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @StateObject private var themeManager = ThemeManager()
@@ -125,8 +126,12 @@ struct ContentView: View {
             SystemDocumentPicker(onPresented: {
                 library.appendLog("Import: system document picker appeared")
             }) { urls in
-                if let urls {
-                    library.add(urls: urls)
+                if let urls, let url = urls.first {
+                    if ["passthm", "pastthm", "passtheme"].contains(url.pathExtension.lowercased()) {
+                        passcodeLibrary.add(url: url)
+                    } else {
+                        library.add(urls: [url])
+                    }
                 } else {
                     library.appendLog("Import: user cancelled the document picker")
                 }
@@ -1229,9 +1234,16 @@ private final class TabHostingSurfaceProbe: UIView {
 private struct SystemDocumentPicker: UIViewControllerRepresentable {
     let onPresented: () -> Void
     let completion: ([URL]?) -> Void
+
+    private static var importContentTypes: [UTType] {
+        var types: [UTType] = [.zip]
+        if let type = UTType(filenameExtension: "tendies") { types.insert(type, at: 0) }
+        return types
+    }
+
     func makeCoordinator() -> Coordinator { Coordinator(completion: completion) }
     func makeUIViewController(context: Context) -> UIDocumentPickerViewController {
-        let controller = TrackedDocumentPicker(forOpeningContentTypes: [.item], asCopy: true)
+        let controller = TrackedDocumentPicker(forOpeningContentTypes: Self.importContentTypes, asCopy: true)
         controller.onPresented = onPresented
         controller.allowsMultipleSelection = false
         controller.delegate = context.coordinator

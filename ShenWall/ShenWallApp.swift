@@ -25,7 +25,7 @@ struct ShenWallApp: App {
                 .environmentObject(passcodeLibrary)
                 .preferredColorScheme(.dark)
                 .onOpenURL { url in
-                    if ["passthm", "passtheme"].contains(url.pathExtension.lowercased()) {
+                    if ["passthm", "pastthm", "passtheme"].contains(url.pathExtension.lowercased()) {
                         passcodeLibrary.add(url: url)
                     } else {
                         library.add(url: url)

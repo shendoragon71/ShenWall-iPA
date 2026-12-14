@@ -33,6 +33,11 @@ for digit in (0...9).map({ String($0) }) {
     expect(valid.assets.contains(where: { $0.digit == digit }), "digit \(digit) should have a parsed image")
 }
 expect(valid.cacheTargets == ["TelephonyUI-10", "TelephonyUI-9"], "cache folders should be detected without claiming compatibility")
+let aliasArchive = fixtures.appendingPathComponent("complete.pastthm")
+try FileManager.default.copyItem(at: fixtures.appendingPathComponent("complete.passthm"), to: aliasArchive)
+let aliasTheme = try PasscodeThemeImporter.importTheme(from: aliasArchive, into: library)
+expect(aliasTheme.sourceFilename == "complete.pastthm", "the pastthm spelling should be accepted as an alias")
+try PasscodeThemeImporter.remove(aliasTheme, from: library)
 expect(valid.assets.contains(where: { $0.language == "ru" && $0.relativePath.contains("А Б В Г") }), "Russian filename should remain unchanged")
 expect(valid.assets.contains(where: { $0.language == "en" && $0.digit == "2" }), "English filename should be parsed")
 for asset in valid.assets {

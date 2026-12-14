@@ -216,7 +216,7 @@ enum PasscodeThemeImporter {
 
     static func importTheme(from source: URL, into libraryRoot: URL) throws -> PasscodeThemeRecord {
         let ext = source.pathExtension.lowercased()
-        guard ["passthm", "passtheme", "zip"].contains(ext) else { throw PasscodeThemeError.unsupportedFormat }
+        guard ["passthm", "pastthm", "passtheme", "zip"].contains(ext) else { throw PasscodeThemeError.unsupportedFormat }
         let fm = FileManager.default
         try fm.createDirectory(at: libraryRoot, withIntermediateDirectories: true)
         let id = UUID().uuidString.lowercased()

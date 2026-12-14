@@ -57,6 +57,7 @@
 				<key>public.filename-extension</key>
 				<array>
 					<string>passthm</string>
+					<string>pastthm</string>
 					<string>passtheme</string>
 				</array>
 			</dict>
