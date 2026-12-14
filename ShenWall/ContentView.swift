@@ -8,7 +8,7 @@ private enum ShenTheme {
 }
 
 enum StudioTab: String, CaseIterable, Hashable, Identifiable {
-    case home, engine, settings, logs
+    case home, engine, settings, logs, passcode
 
     var id: String { rawValue }
     var title: LocalizedStringKey {
@@ -17,6 +17,7 @@ enum StudioTab: String, CaseIterable, Hashable, Identifiable {
         case .engine: return "tab_engine"
         case .settings: return "tab_settings"
         case .logs: return "tab_logs"
+        case .passcode: return "tab_passcode"
         }
     }
     var symbol: String {
@@ -25,6 +26,7 @@ enum StudioTab: String, CaseIterable, Hashable, Identifiable {
         case .engine: return "bolt.fill"
         case .settings: return "gearshape.fill"
         case .logs: return "doc.text.fill"
+        case .passcode: return "circle.grid.3x3.fill"
         }
     }
 }
@@ -101,6 +103,13 @@ struct ContentView: View {
                                 .accessibilityIdentifier("tab-logs")
                         }
                         .tag(StudioTab.logs)
+                    PasscodeThemesView(accent: accent)
+                        .modifier(TransparentTabPage())
+                        .tabItem {
+                            Label(StudioTab.passcode.title, systemImage: StudioTab.passcode.symbol)
+                                .accessibilityIdentifier("tab-passcode")
+                        }
+                        .tag(StudioTab.passcode)
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
                 .background(Color.clear)

@@ -16,14 +16,20 @@ struct ShenWallApp: App {
     }
 
     @StateObject private var library = WallpaperLibrary()
+    @StateObject private var passcodeLibrary = PasscodeThemeLibrary()
 
     var body: some Scene {
         WindowGroup {
             ContentView()
                 .environmentObject(library)
+                .environmentObject(passcodeLibrary)
                 .preferredColorScheme(.dark)
                 .onOpenURL { url in
-                    library.add(url: url)
+                    if ["passthm", "passtheme"].contains(url.pathExtension.lowercased()) {
+                        passcodeLibrary.add(url: url)
+                    } else {
+                        library.add(url: url)
+                    }
                 }
         }
     }

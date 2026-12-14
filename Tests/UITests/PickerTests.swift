@@ -22,6 +22,22 @@ final class PickerTests: XCTestCase {
             XCTAssertTrue(importButton.waitForExistence(timeout: 10))
         }
     }
+    func testPasscodeThemeTabOpensSystemFilesPicker() throws {
+        let app = XCUIApplication()
+        app.launchArguments += ["-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
+        app.launch()
+
+        let tab = app.buttons["tab-passcode"]
+        XCTAssertTrue(tab.waitForExistence(timeout: 20), app.debugDescription)
+        tab.tap()
+        let importButton = app.buttons["passcode-import"]
+        XCTAssertTrue(importButton.waitForExistence(timeout: 10), app.debugDescription)
+        importButton.tap()
+        XCTAssertTrue(app.buttons["Cancel"].waitForExistence(timeout: 15), app.debugDescription)
+        app.buttons["Cancel"].tap()
+        XCTAssertTrue(importButton.waitForExistence(timeout: 10), app.debugDescription)
+    }
+
     func testLocalFileImportAndPersistence() throws {
         let app = XCUIApplication()
         app.launchArguments += ["-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
@@ -109,7 +125,7 @@ final class PickerTests: XCTestCase {
         let app = XCUIApplication()
         app.launchArguments += ["-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
         app.launch()
-        for id in ["engine", "settings", "logs", "home"] {
+        for id in ["engine", "settings", "logs", "passcode", "home"] {
             let tab = app.buttons["tab-" + id]
             XCTAssertTrue(tab.waitForExistence(timeout: 20), app.debugDescription)
             tab.tap()

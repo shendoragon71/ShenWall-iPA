@@ -145,6 +145,8 @@ jobs:
           "$RUNNER_TEMP/import-tests" "$RUNNER_TEMP/shenwall-zip-fixtures"
           swiftc ShenWall/EngineManager.swift Tests/EngineManager/main.swift -o "$RUNNER_TEMP/engine-tests"
           "$RUNNER_TEMP/engine-tests"
+      - name: Test passcode theme archive import and library safety
+        run: Tests/PasscodeThemes/run-tests.sh
       - name: Test XPC control reply handling
         run: |
           clang -fobjc-arc -framework Foundation -I ShenWall ShenWall/XPCProbe.m Tests/XPCProbe/main.m -o "$RUNNER_TEMP/xpc-probe-tests"
