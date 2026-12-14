@@ -161,10 +161,10 @@
 "passcode_file_conflict" = "File changed unexpectedly: %@. It was not overwritten during restore.";
 "passcode_rollback_failed" = "Installation failed and automatic rollback was incomplete: %@. Keep ShenWall installed and retry Restore.";
 "passcode_backup_cleanup_failed" = "Files were restored, but the local backup could not be removed. Retry Restore before applying again.";
-"passcode_apply_verified" = "Wrote and read back %d cache files in: %@. This does not confirm that iOS activated the theme.";
+"passcode_apply_verified" = "Wrote and read back %d cache files in: %@. SpringBoard may cache keypad art; a reboot or respring may be needed to display it. Visual activation is not confirmed.";
 "passcode_skipped_targets" = "Incomplete cache variants were not written: %@.";
 "passcode_apply_failed" = "Could not install passcode assets: %@";
-"passcode_restore_verified" = "Restored or removed and verified %d managed cache entries. Theme activation is not verified.";
+"passcode_restore_verified" = "Restored or removed and verified %d managed cache entries. A reboot or respring may be needed to refresh the keypad; visual state is not verified.";
 "passcode_restore_failed" = "Could not safely restore the passcode cache: %@";
 "passcode_unexpected_target" = "The access backend resolved a different path. No files were changed.";
 

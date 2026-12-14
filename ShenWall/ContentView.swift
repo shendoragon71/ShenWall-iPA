@@ -1237,7 +1237,11 @@ private struct SystemDocumentPicker: UIViewControllerRepresentable {
 
     private static var importContentTypes: [UTType] {
         var types: [UTType] = [.zip]
-        if let type = UTType(filenameExtension: "tendies") { types.insert(type, at: 0) }
+        for extensionName in ["tendies", "passthm", "pastthm", "passtheme"] {
+            if let type = UTType(filenameExtension: extensionName), !types.contains(type) {
+                types.insert(type, at: 0)
+            }
+        }
         return types
     }
 

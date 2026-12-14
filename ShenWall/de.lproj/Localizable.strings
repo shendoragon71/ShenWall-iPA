@@ -160,10 +160,10 @@
 "passcode_file_conflict" = "Datei unerwartet geändert: %@. Bei der Wiederherstellung nicht überschrieben.";
 "passcode_rollback_failed" = "Installation fehlgeschlagen; automatisches Rollback unvollständig: %@. ShenWall installiert lassen und Wiederherstellung erneut versuchen.";
 "passcode_backup_cleanup_failed" = "Dateien wiederhergestellt, lokale Sicherung konnte jedoch nicht entfernt werden. Vor der nächsten Installation Wiederherstellung erneut ausführen.";
-"passcode_apply_verified" = "%d Cachedateien geschrieben und zurückgelesen; Ordner: %@. Dies bestätigt keine Aktivierung durch iOS.";
+"passcode_apply_verified" = "%d Cachedateien geschrieben und zurückgelesen; Ordner: %@. SpringBoard kann Tastaturbilder zwischenspeichern; zum Anzeigen kann ein Neustart oder Respring nötig sein. Die visuelle Aktivierung ist nicht bestätigt.";
 "passcode_skipped_targets" = "Unvollständige Cachevarianten wurden nicht geschrieben: %@.";
 "passcode_apply_failed" = "Passcode-Assets konnten nicht installiert werden: %@";
-"passcode_restore_verified" = "%d verwaltete Cacheeinträge wiederhergestellt oder entfernt und geprüft. Theme-Aktivierung nicht verifiziert.";
+"passcode_restore_verified" = "%d verwaltete Cacheeinträge wiederhergestellt oder entfernt und geprüft. Zum Aktualisieren der Tastatur kann ein Neustart oder Respring nötig sein; der visuelle Zustand ist nicht verifiziert.";
 "passcode_restore_failed" = "Passcode-Cache konnte nicht sicher wiederhergestellt werden: %@";
 "passcode_unexpected_target" = "Das Zugriffs-Backend hat einen anderen Pfad aufgelöst. Dateien wurden nicht geändert.";
 

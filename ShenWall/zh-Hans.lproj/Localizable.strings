@@ -160,10 +160,10 @@
 "passcode_file_conflict" = "文件意外发生变化：%@。恢复时未覆盖该文件。";
 "passcode_rollback_failed" = "安装失败且自动回滚未完成：%@。请保留 ShenWall 并重试恢复。";
 "passcode_backup_cleanup_failed" = "文件已恢复，但无法删除本地备份。再次安装前请重试恢复。";
-"passcode_apply_verified" = "已写入并回读验证 %d 个缓存文件，目录：%@。这不代表 iOS 已激活主题。";
+"passcode_apply_verified" = "已写入并回读验证 %d 个缓存文件，目录：%@。SpringBoard 可能会缓存键盘图片；如需显示新主题，可能需要重启设备或 respring。视觉激活状态未经验证。";
 "passcode_skipped_targets" = "未写入不完整的缓存变体：%@。";
 "passcode_apply_failed" = "无法安装密码资源：%@";
-"passcode_restore_verified" = "已恢复或移除并验证 %d 个受管理的缓存条目。主题激活未经验证。";
+"passcode_restore_verified" = "已恢复或移除并验证 %d 个受管理的缓存条目。更新键盘可能需要重启设备或 respring；视觉状态未经验证。";
 "passcode_restore_failed" = "无法安全恢复密码缓存：%@";
 "passcode_unexpected_target" = "访问后端解析到了不同路径。未更改文件。";
 
