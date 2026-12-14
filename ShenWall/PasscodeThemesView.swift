@@ -12,9 +12,7 @@ struct PasscodeThemesView: View {
     @State private var pendingDelete: PasscodeThemeRecord?
     @State private var pendingApply: PasscodeThemeRecord?
     @State private var showRestoreConfirmation = false
-    @State private var showImporter = false
-    @State private var showCreator = false
-    @State private var editingTheme: PasscodeThemeRecord?
+    @State private var activeSheet: PasscodeThemesSheet?
 
     private var selectedTheme: PasscodeThemeRecord? {
         library.themes.first { $0.id == selectedID } ?? library.themes.first
@@ -39,7 +37,7 @@ struct PasscodeThemesView: View {
                 .padding(.top, 12)
 
                 Button {
-                    showImporter = true
+                    activeSheet = .importer
                 } label: {
                     HStack(spacing: 12) {
                         if library.isImporting {
@@ -69,18 +67,10 @@ struct PasscodeThemesView: View {
                 .buttonStyle(.plain)
                 .disabled(library.isImporting)
                 .accessibilityIdentifier("passcode-import")
-                .sheet(isPresented: $showImporter) {
-                    PasscodeThemeDocumentPicker { url in
-                        showImporter = false
-                        guard let url else { return }
-                        library.add(url: url)
-                    }
-                }
 
                 HStack(spacing: 9) {
                     Button {
-                        editingTheme = nil
-                        showCreator = true
+                        activeSheet = .creator(nil)
                     } label: {
                         Label("passcode_creator_create", systemImage: "plus.circle.fill")
                             .frame(maxWidth: .infinity, minHeight: 42)
@@ -89,8 +79,7 @@ struct PasscodeThemesView: View {
 
                     if let theme = selectedTheme {
                         Button {
-                            editingTheme = theme
-                            showCreator = true
+                            activeSheet = .creator(theme)
                         } label: {
                             Label("passcode_creator_edit", systemImage: "pencil")
                                 .frame(maxWidth: .infinity, minHeight: 42)
@@ -166,9 +155,18 @@ struct PasscodeThemesView: View {
             Text("passcode_delete_detail")
         }
         .animation(reduceMotion ? nil : .easeInOut(duration: 0.22), value: library.themes.count)
-        .sheet(isPresented: $showCreator, onDismiss: { editingTheme = nil }) {
-            PasscodeThemeCreatorView(accent: accent, initialTheme: editingTheme)
-                .environmentObject(library)
+        .sheet(item: $activeSheet) { sheet in
+            switch sheet {
+            case .importer:
+                PasscodeThemeDocumentPicker { url in
+                    activeSheet = nil
+                    guard let url else { return }
+                    library.add(url: url)
+                }
+            case .creator(let theme):
+                PasscodeThemeCreatorView(accent: accent, initialTheme: theme)
+                    .environmentObject(library)
+            }
         }
     }
 
@@ -417,6 +415,18 @@ struct PasscodeThemesView: View {
         "0": "+", "1": "", "2": "ABC", "3": "DEF", "4": "GHI",
         "5": "JKL", "6": "MNO", "7": "PQRS", "8": "TUV", "9": "WXYZ"
     ]
+}
+
+private enum PasscodeThemesSheet: Identifiable {
+    case importer
+    case creator(PasscodeThemeRecord?)
+
+    var id: String {
+        switch self {
+        case .importer: return "importer"
+        case .creator(let theme): return "creator-\(theme?.id ?? "new")"
+        }
+    }
 }
 
 /// Use the same UIKit Files picker path as wallpaper import. Allowing `.item`
