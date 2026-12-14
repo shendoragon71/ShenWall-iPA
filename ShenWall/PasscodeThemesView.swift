@@ -10,6 +10,8 @@ struct PasscodeThemesView: View {
     let accent: Color
     @State private var selectedID: String?
     @State private var pendingDelete: PasscodeThemeRecord?
+    @State private var pendingApply: PasscodeThemeRecord?
+    @State private var showRestoreConfirmation = false
     @State private var showImporter = false
 
     private var selectedTheme: PasscodeThemeRecord? {
@@ -83,10 +85,12 @@ struct PasscodeThemesView: View {
                     if let theme = selectedTheme {
                         previewCard(theme)
                         compatibilityCard(theme)
+                        if !library.hasSystemBackup { systemActionCard(theme) }
                     }
                 }
 
-                infoCard(String(localized: "passcode_apply_unavailable"), symbol: "lock.slash")
+                if library.hasSystemBackup { restoreActionCard() }
+                infoCard(String(localized: "passcode_system_warning"), symbol: "exclamationmark.shield.fill")
             }
             .frame(maxWidth: 720, alignment: .leading)
             .frame(maxWidth: .infinity, alignment: .center)
@@ -94,6 +98,24 @@ struct PasscodeThemesView: View {
             .padding(.bottom, 24)
         }
         .background(Color.clear)
+        .confirmationDialog("passcode_apply_confirmation_title", isPresented: Binding(
+            get: { pendingApply != nil },
+            set: { if !$0 { pendingApply = nil } }
+        ), titleVisibility: .visible) {
+            Button("passcode_apply", role: .destructive) {
+                if let theme = pendingApply { library.applySystemTheme(theme) }
+                pendingApply = nil
+            }
+            Button("cancel", role: .cancel) { pendingApply = nil }
+        } message: {
+            Text("passcode_apply_confirmation_detail")
+        }
+        .confirmationDialog("passcode_restore_confirmation_title", isPresented: $showRestoreConfirmation, titleVisibility: .visible) {
+            Button("passcode_restore", role: .destructive) { library.restoreSystemTheme() }
+            Button("cancel", role: .cancel) { }
+        } message: {
+            Text("passcode_restore_confirmation_detail")
+        }
         .confirmationDialog("passcode_delete_confirmation", isPresented: Binding(
             get: { pendingDelete != nil },
             set: { if !$0 { pendingDelete = nil } }
@@ -162,6 +184,7 @@ struct PasscodeThemesView: View {
                     .contentShape(Circle())
             }
             .buttonStyle(.plain)
+            .disabled(library.isSystemOperationInProgress)
             .accessibilityLabel(Text("passcode_delete"))
             .accessibilityIdentifier("passcode-delete-\(theme.id)")
         }
@@ -277,6 +300,58 @@ struct PasscodeThemesView: View {
                 .clipShape(RoundedRectangle(cornerRadius: 19, style: .continuous))
         }
         .overlay(RoundedRectangle(cornerRadius: 19, style: .continuous).strokeBorder(.white.opacity(0.10), lineWidth: 0.7))
+    }
+
+    private func systemActionCard(_ theme: PasscodeThemeRecord) -> some View {
+        Button {
+            pendingApply = theme
+        } label: {
+            HStack(spacing: 10) {
+                if library.isSystemOperationInProgress {
+                    ProgressView().tint(.black)
+                } else {
+                    Image(systemName: "square.and.arrow.down.fill")
+                }
+                Text(library.isSystemOperationInProgress ? LocalizedStringKey("passcode_system_working") : LocalizedStringKey("passcode_apply"))
+                    .font(.system(size: 14, weight: .semibold, design: .rounded))
+                Spacer()
+                Image(systemName: "chevron.right")
+                    .font(.system(size: 11, weight: .bold))
+            }
+            .foregroundStyle(Color.black)
+            .padding(14)
+            .frame(maxWidth: .infinity, minHeight: 50)
+            .background(accent, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+        }
+        .buttonStyle(.plain)
+        .disabled(library.isSystemOperationInProgress || library.isImporting)
+        .accessibilityIdentifier("passcode-apply")
+    }
+
+    private func restoreActionCard() -> some View {
+        Button {
+            showRestoreConfirmation = true
+        } label: {
+            HStack(spacing: 10) {
+                if library.isSystemOperationInProgress {
+                    ProgressView().tint(.white)
+                } else {
+                    Image(systemName: "arrow.uturn.backward.circle.fill")
+                }
+                Text(library.isSystemOperationInProgress ? LocalizedStringKey("passcode_system_working") : LocalizedStringKey("passcode_restore"))
+                    .font(.system(size: 14, weight: .semibold, design: .rounded))
+                Spacer()
+                Image(systemName: "chevron.right")
+                    .font(.system(size: 11, weight: .bold))
+            }
+            .foregroundStyle(.white)
+            .padding(14)
+            .frame(maxWidth: .infinity, minHeight: 50)
+            .background(Color.orange.opacity(0.84), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+        }
+        .buttonStyle(.plain)
+        .disabled(library.isSystemOperationInProgress || library.isImporting)
+        .accessibilityIdentifier("passcode-restore")
     }
 
     private func sectionHeading(_ title: LocalizedStringKey, symbol: String) -> some View {

@@ -7,6 +7,7 @@ python3 "$ROOT/Tests/PasscodeThemes/create_fixtures.py" "$TMP/fixtures"
 swiftc \
   "$ROOT/ShenWall/TendiesZipExtractor.swift" \
   "$ROOT/ShenWall/PasscodeThemesCore.swift" \
+  "$ROOT/ShenWall/PasscodeThemeInstaller.swift" \
   "$ROOT/Tests/PasscodeThemes/main.swift" \
   -framework Compression \
   -framework ImageIO \

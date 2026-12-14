@@ -42,7 +42,6 @@
 "passcode_cache_targets" = "压缩包资源目录：%@。";
 "passcode_missing_digits" = "缺少数字图片：%@。";
 "passcode_compatibility_unverified" = "压缩包目录名称不能证明其与此 iOS 版本或设备兼容。";
-"passcode_apply_unavailable" = "应用和恢复暂不可用：ShenWall 没有经过验证的密码缓存后端。不会修改系统文件。";
 "passcode_delete" = "删除主题";
 "passcode_delete_confirmation" = "删除此导入主题？";
 "passcode_delete_detail" = "仅删除此主题及其本地预览文件。";
@@ -141,3 +140,29 @@
 "theme_not_selected" = "未选择";
 
 "utilities_title" = "实用工具";
+
+"passcode_apply" = "安装到系统缓存";
+"passcode_restore" = "恢复原始缓存";
+"passcode_system_working" = "正在处理…";
+"passcode_apply_confirmation_title" = "安装此密码主题？";
+"passcode_apply_confirmation_detail" = "ShenWall 只会写入受支持的 TelephonyUI 缓存文件，并将被替换文件的副本保存在本应用中。恢复前请勿卸载 ShenWall。缓存刷新和主题激活未经验证。";
+"passcode_restore_confirmation_title" = "恢复原始密码资源？";
+"passcode_restore_confirmation_detail" = "仅恢复 ShenWall 备份的文件，并仅删除 ShenWall 新增的文件。其他进程修改过的文件不会被覆盖，并会报告冲突。";
+"passcode_system_warning" = "实验性的 hotd0g 访问仅写入已存在且包含完整 0–9 数字组的 TelephonyUI-8、-9 或 -10 缓存目录。原始文件备份在本应用中。回读验证只确认字节；iOS 缓存刷新和视觉激活未经验证。卸载 ShenWall 前请先恢复。";
+"passcode_backend_unavailable" = "hotd0g/VoiceShortcuts 后端不可用。未更改缓存文件。";
+"passcode_access_denied" = "未验证对缓存目录 %@ 的写入权限。未更改文件。";
+"passcode_unsupported_target" = "不支持的 TelephonyUI 缓存目录：%@。";
+"passcode_incomplete_theme" = "没有受支持的 TelephonyUI 目录包含完整的 0–9 数字组。";
+"passcode_unsafe_asset" = "主题资源或目标文件不是安全的普通 PNG 文件。";
+"passcode_restore_first" = "请先恢复当前主题，再安装其他主题。";
+"passcode_invalid_backup" = "恢复备份缺失或无效。未更改系统文件。";
+"passcode_backup_too_large" = "源文件或原始缓存数据超出安全备份限制。未更改缓存。";
+"passcode_file_conflict" = "文件意外发生变化：%@。恢复时未覆盖该文件。";
+"passcode_rollback_failed" = "安装失败且自动回滚未完成：%@。请保留 ShenWall 并重试恢复。";
+"passcode_backup_cleanup_failed" = "文件已恢复，但无法删除本地备份。再次安装前请重试恢复。";
+"passcode_apply_verified" = "已写入并回读验证 %d 个缓存文件，目录：%@。这不代表 iOS 已激活主题。";
+"passcode_skipped_targets" = "未写入不完整的缓存变体：%@。";
+"passcode_apply_failed" = "无法安装密码资源：%@";
+"passcode_restore_verified" = "已恢复或移除并验证 %d 个受管理的缓存条目。主题激活未经验证。";
+"passcode_restore_failed" = "无法安全恢复密码缓存：%@";
+"passcode_unexpected_target" = "访问后端解析到了不同路径。未更改文件。";

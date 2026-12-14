@@ -22,6 +22,9 @@
 		A0000000000000000000000E /* ThemeManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = A0000000000000000000002B /* ThemeManager.swift */; };
 		A00000000000000000000080 /* PasscodeThemesCore.swift in Sources */ = {isa = PBXBuildFile; fileRef = A00000000000000000000082 /* PasscodeThemesCore.swift */; };
 		A00000000000000000000081 /* PasscodeThemesView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A00000000000000000000083 /* PasscodeThemesView.swift */; };
+		A00000000000000000000084 /* PasscodeThemeInstaller.swift in Sources */ = {isa = PBXBuildFile; fileRef = A00000000000000000000085 /* PasscodeThemeInstaller.swift */; };
+		A00000000000000000000086 /* PasscodeThemeHotd0gAccess.swift in Sources */ = {isa = PBXBuildFile; fileRef = A00000000000000000000087 /* PasscodeThemeHotd0gAccess.swift */; };
+		A00000000000000000000088 /* PasscodeThemeSystemOperations.swift in Sources */ = {isa = PBXBuildFile; fileRef = A00000000000000000000089 /* PasscodeThemeSystemOperations.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -56,6 +59,9 @@
 		A0000000000000000000002B /* ThemeManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ThemeManager.swift; sourceTree = "<group>"; };
 		A00000000000000000000082 /* PasscodeThemesCore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PasscodeThemesCore.swift; sourceTree = "<group>"; };
 		A00000000000000000000083 /* PasscodeThemesView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PasscodeThemesView.swift; sourceTree = "<group>"; };
+		A00000000000000000000085 /* PasscodeThemeInstaller.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PasscodeThemeInstaller.swift; sourceTree = "<group>"; };
+		A00000000000000000000087 /* PasscodeThemeHotd0gAccess.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PasscodeThemeHotd0gAccess.swift; sourceTree = "<group>"; };
+		A00000000000000000000089 /* PasscodeThemeSystemOperations.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PasscodeThemeSystemOperations.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -65,7 +71,7 @@
 
 /* Begin PBXGroup section */
 		A00000000000000000000020 = {isa = PBXGroup; children = (A00000000000000000000021 /* ShenWall */, A00000000000000000000092 /* PickerTests.swift */, A00000000000000000000022 /* Products */,); sourceTree = "<group>"; };
-		A00000000000000000000021 /* ShenWall */ = {isa = PBXGroup; children = (A00000000000000000000011, A00000000000000000000012, A00000000000000000000013, A0000000000000000000001C, A0000000000000000000001D, A0000000000000000000001E, A0000000000000000000001F, A0000000000000000000002B, A00000000000000000000082, A00000000000000000000083, A0000000000000000000002A, A0000000000000000000002F, A0000000000000000000001A, A00000000000000000000019, A0000000000000000000001B, A00000000000000000000014, A00000000000000000000070, A00000000000000000000016, A00000000000000000000017, A00000000000000000000018,); path = ShenWall; sourceTree = "<group>"; };
+		A00000000000000000000021 /* ShenWall */ = {isa = PBXGroup; children = (A00000000000000000000011, A00000000000000000000012, A00000000000000000000013, A0000000000000000000001C, A0000000000000000000001D, A0000000000000000000001E, A0000000000000000000001F, A0000000000000000000002B, A00000000000000000000082, A00000000000000000000083, A00000000000000000000085, A00000000000000000000087, A00000000000000000000089, A0000000000000000000002A, A0000000000000000000002F, A0000000000000000000001A, A00000000000000000000019, A0000000000000000000001B, A00000000000000000000014, A00000000000000000000070, A00000000000000000000016, A00000000000000000000017, A00000000000000000000018,); path = ShenWall; sourceTree = "<group>"; };
 		A00000000000000000000022 /* Products */ = {isa = PBXGroup; children = (A00000000000000000000015 /* ShenWall.app */, A00000000000000000000094 /* ShenWallUITests.xctest */,); name = Products; sourceTree = "<group>"; };
 /* End PBXGroup section */
 
@@ -97,7 +103,7 @@
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
-		A00000000000000000000040 /* Sources */ = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (A00000000000000000000001 /* ShenWallApp.swift in Sources */, A00000000000000000000002 /* ContentView.swift in Sources */, A00000000000000000000003 /* WallpaperLibrary.swift in Sources */, A00000000000000000000005 /* Hotd0gShim.m in Sources */, A00000000000000000000006 /* WallpaperInstaller.swift in Sources */, A00000000000000000000007 /* TendiesZipExtractor.swift in Sources */, A00000000000000000000009 /* WallpaperImport.swift in Sources */, A0000000000000000000000A /* EngineManager.swift in Sources */, A0000000000000000000000B /* Hotd0gWallpaperEngine.swift in Sources */, A0000000000000000000000C /* XPCProbe.m in Sources */, A0000000000000000000000D /* KamuiPosterBoardAccess.m in Sources */, A0000000000000000000000E /* ThemeManager.swift in Sources */, A00000000000000000000080 /* PasscodeThemesCore.swift in Sources */, A00000000000000000000081 /* PasscodeThemesView.swift in Sources */,); runOnlyForDeploymentPostprocessing = 0; };
+		A00000000000000000000040 /* Sources */ = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (A00000000000000000000001 /* ShenWallApp.swift in Sources */, A00000000000000000000002 /* ContentView.swift in Sources */, A00000000000000000000003 /* WallpaperLibrary.swift in Sources */, A00000000000000000000005 /* Hotd0gShim.m in Sources */, A00000000000000000000006 /* WallpaperInstaller.swift in Sources */, A00000000000000000000007 /* TendiesZipExtractor.swift in Sources */, A00000000000000000000009 /* WallpaperImport.swift in Sources */, A0000000000000000000000A /* EngineManager.swift in Sources */, A0000000000000000000000B /* Hotd0gWallpaperEngine.swift in Sources */, A0000000000000000000000C /* XPCProbe.m in Sources */, A0000000000000000000000D /* KamuiPosterBoardAccess.m in Sources */, A0000000000000000000000E /* ThemeManager.swift in Sources */, A00000000000000000000080 /* PasscodeThemesCore.swift in Sources */, A00000000000000000000081 /* PasscodeThemesView.swift in Sources */, A00000000000000000000084 /* PasscodeThemeInstaller.swift in Sources */, A00000000000000000000086 /* PasscodeThemeHotd0gAccess.swift in Sources */, A00000000000000000000088 /* PasscodeThemeSystemOperations.swift in Sources */,); runOnlyForDeploymentPostprocessing = 0; };
         A00000000000000000000098 /* Sources */ = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (A00000000000000000000091 /* PickerTests.swift in Sources */,); runOnlyForDeploymentPostprocessing = 0; };
 /* End PBXSourcesBuildPhase section */
 

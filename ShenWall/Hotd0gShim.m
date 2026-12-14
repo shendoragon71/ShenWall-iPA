@@ -473,8 +473,12 @@ NSDictionary *hd_grant(NSString *path) {
               @"after": after };
 }
 
-
-
+void hd_release_grant(int64_t handle) {
+    if (handle > 0) {
+        int result = sandbox_extension_release(handle);
+        L(@"released sandbox grant handle=%lld result=%d", (long long)handle, result);
+    }
+}
 
 NSDictionary *hd_identity(void) {
     struct utsname u;

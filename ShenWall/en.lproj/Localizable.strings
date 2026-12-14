@@ -47,7 +47,6 @@
 "passcode_cache_targets" = "Archive contains resource folders: %@.";
 "passcode_missing_digits" = "Missing digit images: %@.";
 "passcode_compatibility_unverified" = "An archive folder name does not verify compatibility with this iOS version or device.";
-"passcode_apply_unavailable" = "Apply and Restore are unavailable: ShenWall has no verified passcode-cache backend. No system files are changed.";
 "passcode_delete" = "Delete theme";
 "passcode_delete_confirmation" = "Delete this imported theme?";
 "passcode_delete_detail" = "Only this theme and its local preview files will be removed.";
@@ -142,3 +141,29 @@
 "theme_not_selected" = "Not selected";
 
 "utilities_title" = "UTILITIES";
+
+"passcode_apply" = "Apply to system cache";
+"passcode_restore" = "Restore original cache";
+"passcode_system_working" = "Working…";
+"passcode_apply_confirmation_title" = "Install this passcode theme?";
+"passcode_apply_confirmation_detail" = "ShenWall will write only supported TelephonyUI cache files and save copies of replaced files in this app. Keep ShenWall installed until you restore. Cache refresh and activation are not verified.";
+"passcode_restore_confirmation_title" = "Restore original passcode assets?";
+"passcode_restore_confirmation_detail" = "Restore only files ShenWall backed up and remove only files it added. Files changed by another process will be left untouched and reported as conflicts.";
+"passcode_system_warning" = "Experimental hotd0g access writes only existing TelephonyUI-8, -9, or -10 cache folders that contain a complete 0–9 set. Original files are backed up in this app. A successful read-back confirms bytes only; iOS cache reload and visual activation are unverified. Restore before uninstalling ShenWall.";
+"passcode_backend_unavailable" = "The hotd0g VoiceShortcuts backend is unavailable. No cache files were changed.";
+"passcode_access_denied" = "No verified writable access to cache folder %@. No files were changed.";
+"passcode_unsupported_target" = "Unsupported TelephonyUI cache folder: %@.";
+"passcode_incomplete_theme" = "No supported TelephonyUI folder contains a complete set of digits 0–9.";
+"passcode_unsafe_asset" = "A theme asset or target file is not a safe regular PNG file.";
+"passcode_restore_first" = "Restore the currently installed theme before applying another one.";
+"passcode_invalid_backup" = "The restore backup is missing or invalid. System files were not changed.";
+"passcode_backup_too_large" = "The source or original cache data exceeds the safe backup limit. No cache files were changed.";
+"passcode_file_conflict" = "File changed unexpectedly: %@. It was not overwritten during restore.";
+"passcode_rollback_failed" = "Installation failed and automatic rollback was incomplete: %@. Keep ShenWall installed and retry Restore.";
+"passcode_backup_cleanup_failed" = "Files were restored, but the local backup could not be removed. Retry Restore before applying again.";
+"passcode_apply_verified" = "Wrote and read back %d cache files in: %@. This does not confirm that iOS activated the theme.";
+"passcode_skipped_targets" = "Incomplete cache variants were not written: %@.";
+"passcode_apply_failed" = "Could not install passcode assets: %@";
+"passcode_restore_verified" = "Restored or removed and verified %d managed cache entries. Theme activation is not verified.";
+"passcode_restore_failed" = "Could not safely restore the passcode cache: %@";
+"passcode_unexpected_target" = "The access backend resolved a different path. No files were changed.";

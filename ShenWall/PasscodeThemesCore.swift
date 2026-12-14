@@ -337,9 +337,12 @@ enum PasscodeThemeImporter {
 final class PasscodeThemeLibrary: ObservableObject {
     @Published private(set) var themes: [PasscodeThemeRecord] = []
     @Published private(set) var isImporting = false
+    @Published internal(set) var isSystemOperationInProgress = false
+    @Published internal(set) var hasSystemBackup = false
     @Published var statusMessage: String?
 
-    private let root: URL
+    let root: URL
+    let backupRoot = PasscodeThemeSystemInstaller.defaultBackupRoot
 
     init(root: URL? = nil) {
         if let root {
@@ -348,6 +351,7 @@ final class PasscodeThemeLibrary: ObservableObject {
             let support = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first!
             self.root = support.appendingPathComponent("ShenWall/PasscodeThemes", isDirectory: true)
         }
+        hasSystemBackup = PasscodeThemeSystemInstaller.hasPendingRestore(backupRoot: backupRoot)
         reload()
     }
 
@@ -377,6 +381,7 @@ final class PasscodeThemeLibrary: ObservableObject {
     }
 
     func remove(_ theme: PasscodeThemeRecord) {
+        guard !isSystemOperationInProgress else { return }
         do {
             try PasscodeThemeImporter.remove(theme, from: root)
             themes.removeAll { $0.id == theme.id }
@@ -392,6 +397,7 @@ final class PasscodeThemeLibrary: ObservableObject {
         } catch {
             statusMessage = String(localized: "passcode_error_missing_library")
         }
+        hasSystemBackup = PasscodeThemeSystemInstaller.hasPendingRestore(backupRoot: backupRoot)
     }
 
     func previewAsset(for theme: PasscodeThemeRecord, digit: String) -> PasscodeThemeAsset? {
