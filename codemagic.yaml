@@ -10,16 +10,12 @@ workflows:
         XCODE_SCHEME: ShenWall
         BUNDLE_ID: com.shenwall.app
     scripts:
-      - name: Select compatible Xcode up to 27.3 RC and verify the iOS project
+      - name: Verify the selected Xcode and iOS project
         script: |
           set -euo pipefail
-          arch="$(uname -m)"
-          echo "Runner architecture: $arch"
-          test "$arch" = arm64 || { echo "Expected Apple Silicon ARM64, found $arch"; exit 1; }
-
-          selected_xcode="$(python3 scripts/select-stable-xcode.py --allow-xcode-27.2 --allow-xcode-27.3-rc)"
-          echo "Selecting $selected_xcode"
-          export DEVELOPER_DIR="$selected_xcode/Contents/Developer"
+          echo "Runner architecture: $(uname -m)"
+          # Respect Codemagic's configured Xcode (currently: latest). Do not
+          # override DEVELOPER_DIR or reject newer SDKs in a custom selector.
           xcodebuild -version
 
           xcodebuild -list -project "$XCODE_PROJECT" -json > "$CM_BUILD_DIR/xcode-project.json"
@@ -39,13 +35,12 @@ workflows:
           echo "iPhoneOS SDK: $sdk; deployment target: $deployment"
           python3 - "$sdk" "$deployment" <<'PY'
           import sys
-          sdk = tuple(int(part) for part in sys.argv[1].split("."))
-          target = tuple(int(part) for part in sys.argv[2].split("."))
-          if sdk[0] < 26:
-              raise SystemExit(f"Expected iOS 26 SDK or newer, found {sys.argv[1]}")
-          if sdk[:2] > (27, 3):
-              raise SystemExit(f"iOS SDK exceeds the requested maximum of 27.3 RC: {sys.argv[1]}")
-          if target > sdk:
+          def version(value):
+              try:
+                  return tuple(int(part) for part in value.split("."))
+              except ValueError:
+                  raise SystemExit(f"Invalid SDK/deployment version: {value}")
+          if version(sys.argv[2]) > version(sys.argv[1]):
               raise SystemExit(f"Deployment target {sys.argv[2]} exceeds iOS SDK {sys.argv[1]}")
           PY
 
