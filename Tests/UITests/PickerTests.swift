@@ -22,6 +22,25 @@ final class PickerTests: XCTestCase {
             XCTAssertTrue(importButton.waitForExistence(timeout: 10))
         }
     }
+    func testPasscodeThemeCreatorOpensAndShowsExportFlow() throws {
+        let app = XCUIApplication()
+        app.launchArguments += ["-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
+        app.launch()
+
+        let tab = app.buttons["tab-passcode"]
+        XCTAssertTrue(tab.waitForExistence(timeout: 20), app.debugDescription)
+        tab.tap()
+        let create = app.buttons["passcode-creator-create"]
+        XCTAssertTrue(create.waitForExistence(timeout: 10), app.debugDescription)
+        create.tap()
+
+        XCTAssertTrue(app.navigationBars["Passcode Theme Creator"].waitForExistence(timeout: 10), app.debugDescription)
+        XCTAssertTrue(app.buttons["passcode-creator-key-1"].waitForExistence(timeout: 10), app.debugDescription)
+        let export = app.buttons["Export .passthm"]
+        XCTAssertTrue(export.waitForExistence(timeout: 10), app.debugDescription)
+        XCTAssertFalse(export.isEnabled, "Export should remain unavailable until artwork is selected.")
+    }
+
     func testPasscodeThemeTabOpensSystemFilesPicker() throws {
         let app = XCUIApplication()
         app.launchArguments += ["-AppleLanguages", "(en)", "-AppleLocale", "en_US"]

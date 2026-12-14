@@ -166,3 +166,32 @@
 "passcode_restore_verified" = "Se restauraron o eliminaron y verificaron %d entradas de caché gestionadas. No se verifica la activación del tema.";
 "passcode_restore_failed" = "No se pudo restaurar de forma segura la caché del código: %@";
 "passcode_unexpected_target" = "El backend de acceso resolvió una ruta distinta. No se modificaron archivos.";
+
+/* Passcode theme creator */
+"passcode_creator_create" = "Crear tema";
+"passcode_creator_edit" = "Personalizar seleccionado";
+"passcode_creator_title" = "Creador de temas de código";
+"passcode_creator_mode" = "Modo de creación";
+"passcode_creator_poster" = "Recortes del póster";
+"passcode_creator_individual" = "Teclas individuales";
+"passcode_creator_choose_poster" = "Elegir imagen del póster";
+"passcode_creator_replace_poster" = "Reemplazar imagen del póster";
+"passcode_creator_framing" = "Encuadre del póster";
+"passcode_creator_fit" = "Ajustar";
+"passcode_creator_fill" = "Rellenar";
+"passcode_creator_zoom" = "Zoom";
+"passcode_creator_pan_x" = "Desplazar horizontalmente";
+"passcode_creator_pan_y" = "Desplazar verticalmente";
+"passcode_creator_individual_help" = "Añade imágenes a teclas individuales desde la vista previa. Las teclas sin imagen se omiten al exportar.";
+"passcode_creator_clear_all" = "Borrar todas las imágenes";
+"passcode_creator_preview" = "Vista previa del teclado";
+"passcode_creator_theme_name" = "Nombre del tema";
+"passcode_creator_size" = "Marcador de tamaño";
+"passcode_creator_big" = "Grande";
+"passcode_creator_small" = "Pequeño";
+"passcode_creator_export" = "Exportar .passthm";
+"passcode_creator_export_note" = "Exporta un tema .passthm estándar basado en ZIP para guardarlo en Archivos o importarlo en ShenWall.";
+"passcode_creator_flash_note" = "La exportación no aplica ni activa el tema en el dispositivo.";
+"passcode_creator_exported" = "El archivo del tema está listo para compartir.";
+"passcode_creator_key_accessibility" = "Tecla %@, elegir o reemplazar imagen";
+"passcode_creator_key_added" = "Se añadió una imagen para la tecla %@.";

@@ -166,3 +166,32 @@
 "passcode_restore_verified" = "%d verwaltete Cacheeinträge wiederhergestellt oder entfernt und geprüft. Theme-Aktivierung nicht verifiziert.";
 "passcode_restore_failed" = "Passcode-Cache konnte nicht sicher wiederhergestellt werden: %@";
 "passcode_unexpected_target" = "Das Zugriffs-Backend hat einen anderen Pfad aufgelöst. Dateien wurden nicht geändert.";
+
+/* Passcode theme creator */
+"passcode_creator_create" = "Thema erstellen";
+"passcode_creator_edit" = "Ausgewähltes anpassen";
+"passcode_creator_title" = "Passcode-Themeneditor";
+"passcode_creator_mode" = "Erstellungsmodus";
+"passcode_creator_poster" = "Poster-Ausschnitte";
+"passcode_creator_individual" = "Einzelne Tasten";
+"passcode_creator_choose_poster" = "Posterbild auswählen";
+"passcode_creator_replace_poster" = "Posterbild ersetzen";
+"passcode_creator_framing" = "Posterausschnitt";
+"passcode_creator_fit" = "Einpassen";
+"passcode_creator_fill" = "Ausfüllen";
+"passcode_creator_zoom" = "Zoom";
+"passcode_creator_pan_x" = "Horizontal verschieben";
+"passcode_creator_pan_y" = "Vertikal verschieben";
+"passcode_creator_individual_help" = "Füge den einzelnen Tasten in der Vorschau Bilder hinzu. Fehlende Tasten werden beim Export ausgelassen.";
+"passcode_creator_clear_all" = "Alle Tastenbilder entfernen";
+"passcode_creator_preview" = "Tastaturvorschau";
+"passcode_creator_theme_name" = "Themenname";
+"passcode_creator_size" = "Größenmarkierung";
+"passcode_creator_big" = "Groß";
+"passcode_creator_small" = "Klein";
+"passcode_creator_export" = ".passthm exportieren";
+"passcode_creator_export_note" = "Exportiert ein standardmäßiges ZIP-basiertes .passthm-Theme, das du in „Dateien“ sichern oder in ShenWall importieren kannst.";
+"passcode_creator_flash_note" = "Der Export wendet das Theme nicht auf dem Gerät an und aktiviert es nicht.";
+"passcode_creator_exported" = "Das Theme-Archiv kann geteilt werden.";
+"passcode_creator_key_accessibility" = "Taste %@, Bild auswählen oder ersetzen";
+"passcode_creator_key_added" = "Bild für Taste %@ hinzugefügt.";

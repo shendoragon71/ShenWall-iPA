@@ -166,3 +166,32 @@
 "passcode_restore_verified" = "已恢复或移除并验证 %d 个受管理的缓存条目。主题激活未经验证。";
 "passcode_restore_failed" = "无法安全恢复密码缓存：%@";
 "passcode_unexpected_target" = "访问后端解析到了不同路径。未更改文件。";
+
+/* Passcode theme creator */
+"passcode_creator_create" = "创建主题";
+"passcode_creator_edit" = "自定义所选主题";
+"passcode_creator_title" = "锁屏密码主题创建器";
+"passcode_creator_mode" = "创建模式";
+"passcode_creator_poster" = "海报切片";
+"passcode_creator_individual" = "单独按键";
+"passcode_creator_choose_poster" = "选择海报图片";
+"passcode_creator_replace_poster" = "替换海报图片";
+"passcode_creator_framing" = "海报取景";
+"passcode_creator_fit" = "适应";
+"passcode_creator_fill" = "填充";
+"passcode_creator_zoom" = "缩放";
+"passcode_creator_pan_x" = "水平移动";
+"passcode_creator_pan_y" = "垂直移动";
+"passcode_creator_individual_help" = "在预览中为各个按键添加图片。未添加图片的按键不会导出。";
+"passcode_creator_clear_all" = "清除所有按键图片";
+"passcode_creator_preview" = "键盘预览";
+"passcode_creator_theme_name" = "主题名称";
+"passcode_creator_size" = "资源尺寸标记";
+"passcode_creator_big" = "大";
+"passcode_creator_small" = "小";
+"passcode_creator_export" = "导出 .passthm";
+"passcode_creator_export_note" = "导出标准 ZIP 格式的 .passthm 主题，可存储到“文件”或导入 ShenWall。";
+"passcode_creator_flash_note" = "导出不会在设备上应用或激活主题。";
+"passcode_creator_exported" = "主题归档已准备好分享。";
+"passcode_creator_key_accessibility" = "按键 %@，选择或替换图片";
+"passcode_creator_key_added" = "已为按键 %@ 添加图片。";

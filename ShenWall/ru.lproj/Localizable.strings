@@ -167,3 +167,32 @@
 "passcode_restore_verified" = "Восстановлены или удалены и проверены записи кэша: %d. Активация темы не проверена.";
 "passcode_restore_failed" = "Не удалось безопасно восстановить кэш код-пароля: %@";
 "passcode_unexpected_target" = "Бэкенд доступа вернул другой путь. Файлы не изменены.";
+
+/* Passcode theme creator */
+"passcode_creator_create" = "Создать тему";
+"passcode_creator_edit" = "Настроить выбранную";
+"passcode_creator_title" = "Конструктор тем код-пароля";
+"passcode_creator_mode" = "Режим создания";
+"passcode_creator_poster" = "Части постера";
+"passcode_creator_individual" = "Отдельные клавиши";
+"passcode_creator_choose_poster" = "Выбрать изображение постера";
+"passcode_creator_replace_poster" = "Заменить изображение постера";
+"passcode_creator_framing" = "Кадрирование постера";
+"passcode_creator_fit" = "Вписать";
+"passcode_creator_fill" = "Заполнить";
+"passcode_creator_zoom" = "Масштаб";
+"passcode_creator_pan_x" = "Сдвиг по горизонтали";
+"passcode_creator_pan_y" = "Сдвиг по вертикали";
+"passcode_creator_individual_help" = "Добавляйте изображения для отдельных клавиш в предварительном просмотре. Отсутствующие клавиши не попадут в экспортированную тему.";
+"passcode_creator_clear_all" = "Очистить изображения клавиш";
+"passcode_creator_preview" = "Предпросмотр клавиатуры";
+"passcode_creator_theme_name" = "Название темы";
+"passcode_creator_size" = "Маркер размера ресурсов";
+"passcode_creator_big" = "Большой";
+"passcode_creator_small" = "Маленький";
+"passcode_creator_export" = "Экспортировать .passthm";
+"passcode_creator_export_note" = "Экспортирует стандартную тему .passthm на основе ZIP. Её можно сохранить в «Файлы» или импортировать в ShenWall.";
+"passcode_creator_flash_note" = "Экспорт не применяет и не активирует тему на устройстве.";
+"passcode_creator_exported" = "Архив темы готов к отправке.";
+"passcode_creator_key_accessibility" = "Клавиша %@: выбрать или заменить изображение";
+"passcode_creator_key_added" = "Добавлено изображение для клавиши %@.";

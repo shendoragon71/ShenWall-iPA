@@ -13,6 +13,8 @@ struct PasscodeThemesView: View {
     @State private var pendingApply: PasscodeThemeRecord?
     @State private var showRestoreConfirmation = false
     @State private var showImporter = false
+    @State private var showCreator = false
+    @State private var editingTheme: PasscodeThemeRecord?
 
     private var selectedTheme: PasscodeThemeRecord? {
         library.themes.first { $0.id == selectedID } ?? library.themes.first
@@ -75,6 +77,31 @@ struct PasscodeThemesView: View {
                 .buttonStyle(.plain)
                 .disabled(library.isImporting)
                 .accessibilityIdentifier("passcode-import")
+
+                HStack(spacing: 9) {
+                    Button {
+                        editingTheme = nil
+                        showCreator = true
+                    } label: {
+                        Label("passcode_creator_create", systemImage: "plus.circle.fill")
+                            .frame(maxWidth: .infinity, minHeight: 42)
+                    }
+                    .accessibilityIdentifier("passcode-creator-create")
+
+                    if let theme = selectedTheme {
+                        Button {
+                            editingTheme = theme
+                            showCreator = true
+                        } label: {
+                            Label("passcode_creator_edit", systemImage: "pencil")
+                                .frame(maxWidth: .infinity, minHeight: 42)
+                        }
+                        .accessibilityIdentifier("passcode-creator-edit")
+                    }
+                }
+                .buttonStyle(.bordered)
+                .tint(accent)
+                .disabled(library.isImporting || library.isSystemOperationInProgress)
 
                 if let message = library.statusMessage, !message.isEmpty {
                     infoCard(message, symbol: message == String(localized: "passcode_import_success") || message == String(localized: "passcode_delete_success") ? "checkmark.circle.fill" : "exclamationmark.triangle.fill")
@@ -152,6 +179,10 @@ struct PasscodeThemesView: View {
                     library.statusMessage = String(format: String(localized: "passcode_import_failed"), error.localizedDescription)
                 }
             }
+        }
+        .sheet(isPresented: $showCreator, onDismiss: { editingTheme = nil }) {
+            PasscodeThemeCreatorView(accent: accent, initialTheme: editingTheme)
+                .environmentObject(library)
         }
     }
 

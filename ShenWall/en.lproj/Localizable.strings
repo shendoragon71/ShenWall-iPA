@@ -167,3 +167,32 @@
 "passcode_restore_verified" = "Restored or removed and verified %d managed cache entries. Theme activation is not verified.";
 "passcode_restore_failed" = "Could not safely restore the passcode cache: %@";
 "passcode_unexpected_target" = "The access backend resolved a different path. No files were changed.";
+
+/* Passcode theme creator */
+"passcode_creator_create" = "Create theme";
+"passcode_creator_edit" = "Customize selected";
+"passcode_creator_title" = "Passcode Theme Creator";
+"passcode_creator_mode" = "Creation mode";
+"passcode_creator_poster" = "Poster Slice";
+"passcode_creator_individual" = "Individual Keys";
+"passcode_creator_choose_poster" = "Choose poster image";
+"passcode_creator_replace_poster" = "Replace poster image";
+"passcode_creator_framing" = "Poster framing";
+"passcode_creator_fit" = "Fit";
+"passcode_creator_fill" = "Fill";
+"passcode_creator_zoom" = "Zoom";
+"passcode_creator_pan_x" = "Pan horizontally";
+"passcode_creator_pan_y" = "Pan vertically";
+"passcode_creator_individual_help" = "Add images to individual keys in the preview. Missing keys are omitted from the exported theme.";
+"passcode_creator_clear_all" = "Clear all key images";
+"passcode_creator_preview" = "Keyboard preview";
+"passcode_creator_theme_name" = "Theme name";
+"passcode_creator_size" = "Asset size marker";
+"passcode_creator_big" = "Big";
+"passcode_creator_small" = "Small";
+"passcode_creator_export" = "Export .passthm";
+"passcode_creator_export_note" = "Exports a standard ZIP-based .passthm theme that you can save to Files or import into ShenWall.";
+"passcode_creator_flash_note" = "Exporting does not apply or activate the theme on the device.";
+"passcode_creator_exported" = "Theme archive is ready to share.";
+"passcode_creator_key_accessibility" = "Key %@, choose or replace image";
+"passcode_creator_key_added" = "Added image for key %@.";
