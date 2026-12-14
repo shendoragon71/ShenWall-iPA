@@ -20,14 +20,6 @@ struct PasscodeThemesView: View {
         library.themes.first { $0.id == selectedID } ?? library.themes.first
     }
 
-    private var importContentTypes: [UTType] {
-        var types: [UTType] = [.zip]
-        if let type = UTType(filenameExtension: "passthm") { types.insert(type, at: 0) }
-        if let type = UTType(filenameExtension: "pastthm") { types.insert(type, at: 1) }
-        if let type = UTType(filenameExtension: "passtheme") { types.insert(type, at: 2) }
-        return types
-    }
-
     var body: some View {
         ScrollView(showsIndicators: false) {
             VStack(alignment: .leading, spacing: 16) {
@@ -77,6 +69,13 @@ struct PasscodeThemesView: View {
                 .buttonStyle(.plain)
                 .disabled(library.isImporting)
                 .accessibilityIdentifier("passcode-import")
+                .sheet(isPresented: $showImporter) {
+                    PasscodeThemeDocumentPicker { url in
+                        showImporter = false
+                        guard let url else { return }
+                        library.add(url: url)
+                    }
+                }
 
                 HStack(spacing: 9) {
                     Button {
@@ -167,19 +166,6 @@ struct PasscodeThemesView: View {
             Text("passcode_delete_detail")
         }
         .animation(reduceMotion ? nil : .easeInOut(duration: 0.22), value: library.themes.count)
-        .fileImporter(isPresented: $showImporter, allowedContentTypes: importContentTypes, allowsMultipleSelection: false) { result in
-            switch result {
-            case .success(let urls):
-                if let url = urls.first { library.add(url: url) }
-            case .failure(let error):
-                let nsError = error as NSError
-                let cancelled = error is CancellationError ||
-                    (nsError.domain == NSCocoaErrorDomain && nsError.code == NSUserCancelledError)
-                if !cancelled {
-                    library.statusMessage = String(format: String(localized: "passcode_import_failed"), error.localizedDescription)
-                }
-            }
-        }
         .sheet(isPresented: $showCreator, onDismiss: { editingTheme = nil }) {
             PasscodeThemeCreatorView(accent: accent, initialTheme: editingTheme)
                 .environmentObject(library)
@@ -431,4 +417,33 @@ struct PasscodeThemesView: View {
         "0": "+", "1": "", "2": "ABC", "3": "DEF", "4": "GHI",
         "5": "JKL", "6": "MNO", "7": "PQRS", "8": "TUV", "9": "WXYZ"
     ]
+}
+
+/// Use the same UIKit Files picker path as wallpaper import. Allowing `.item`
+/// avoids provider/UTType filtering hiding custom `.passthm` extensions; the
+/// importer itself validates archive extension and contents before storing it.
+private struct PasscodeThemeDocumentPicker: UIViewControllerRepresentable {
+    let completion: (URL?) -> Void
+
+    func makeCoordinator() -> Coordinator { Coordinator(completion: completion) }
+
+    func makeUIViewController(context: Context) -> UIDocumentPickerViewController {
+        let picker = UIDocumentPickerViewController(forOpeningContentTypes: [.item], asCopy: true)
+        picker.allowsMultipleSelection = false
+        picker.delegate = context.coordinator
+        return picker
+    }
+
+    func updateUIViewController(_ controller: UIDocumentPickerViewController, context: Context) { }
+
+    final class Coordinator: NSObject, UIDocumentPickerDelegate {
+        let completion: (URL?) -> Void
+        init(completion: @escaping (URL?) -> Void) { self.completion = completion }
+        func documentPicker(_ controller: UIDocumentPickerViewController, didPickDocumentsAt urls: [URL]) {
+            completion(urls.first)
+        }
+        func documentPickerWasCancelled(_ controller: UIDocumentPickerViewController) {
+            completion(nil)
+        }
+    }
 }

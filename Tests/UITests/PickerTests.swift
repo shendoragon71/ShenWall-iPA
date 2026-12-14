@@ -41,6 +41,57 @@ final class PickerTests: XCTestCase {
         XCTAssertFalse(export.isEnabled, "Export should remain unavailable until artwork is selected.")
     }
 
+    func testPasscodeThemeImportFromFilesAndPersists() throws {
+        let app = XCUIApplication()
+        app.launchArguments += ["-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
+        app.launch()
+        let tab = app.buttons["tab-passcode"]
+        XCTAssertTrue(tab.waitForExistence(timeout: 20), app.debugDescription)
+        tab.tap()
+        let importButton = app.buttons["passcode-import"]
+        XCTAssertTrue(importButton.waitForExistence(timeout: 10), app.debugDescription)
+        importButton.tap()
+
+        let systemUI = XCUIApplication(bundleIdentifier: "com.apple.springboard")
+        let browse = firstAvailable([app.buttons["Browse"], systemUI.buttons["Browse"]], timeout: 5)
+        if browse.exists { browse.tap() }
+        let local = firstAvailable([
+            app.descendants(matching: .any).matching(identifier: "On My iPhone").firstMatch,
+            systemUI.descendants(matching: .any).matching(identifier: "On My iPhone").firstMatch
+        ], timeout: 15)
+        XCTAssertTrue(local.exists, "On My iPhone was not available. App: \(app.debugDescription) System UI: \(systemUI.debugDescription)")
+        local.tap()
+        let provider = firstAvailable([
+            app.descendants(matching: .any).matching(identifier: "ShenWall Fixtures").firstMatch,
+            systemUI.descendants(matching: .any).matching(identifier: "ShenWall Fixtures").firstMatch
+        ], timeout: 15)
+        XCTAssertTrue(provider.exists, app.debugDescription)
+        provider.tap()
+        let folder = firstAvailable([
+            app.cells.matching(NSPredicate(format: "label BEGINSWITH %@", "ImportFixtures")).firstMatch,
+            systemUI.cells.matching(NSPredicate(format: "label BEGINSWITH %@", "ImportFixtures")).firstMatch
+        ], timeout: 15)
+        XCTAssertTrue(folder.exists, app.debugDescription)
+        folder.tap()
+        let fixture = firstAvailable([
+            app.cells.matching(NSPredicate(format: "label BEGINSWITH %@", "complete.passthm")).firstMatch,
+            systemUI.cells.matching(NSPredicate(format: "label BEGINSWITH %@", "complete.passthm")).firstMatch
+        ], timeout: 15)
+        XCTAssertTrue(fixture.exists, "Passcode fixture was not available in Files.")
+        fixture.tap()
+        let open = firstAvailable([app.buttons["Open"], systemUI.buttons["Open"]], timeout: 5)
+        if open.exists { open.tap() }
+
+        XCTAssertTrue(app.staticTexts["Passcode theme imported and checked."].waitForExistence(timeout: 30), app.debugDescription)
+        app.terminate()
+        app.launch()
+        XCTAssertTrue(app.buttons["tab-passcode"].waitForExistence(timeout: 20))
+        app.buttons["tab-passcode"].tap()
+        let imported = app.staticTexts["complete"]
+        if !imported.isHittable { app.swipeUp() }
+        XCTAssertTrue(imported.waitForExistence(timeout: 15), app.debugDescription)
+    }
+
     func testPasscodeThemeTabOpensSystemFilesPicker() throws {
         let app = XCUIApplication()
         app.launchArguments += ["-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
