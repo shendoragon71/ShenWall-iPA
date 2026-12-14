@@ -8,6 +8,7 @@ swiftc \
   "$ROOT/ShenWall/TendiesZipExtractor.swift" \
   "$ROOT/ShenWall/PasscodeThemesCore.swift" \
   "$ROOT/ShenWall/PasscodeThemeInstaller.swift" \
+  "$ROOT/ShenWall/PasscodeThemeCreator.swift" \
   "$ROOT/Tests/PasscodeThemes/main.swift" \
   -framework Compression \
   -framework ImageIO \

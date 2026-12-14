@@ -55,6 +55,25 @@ expect(loaded.count == 1 && loaded[0].id == valid.id, "library should persist an
 let missing = try PasscodeThemeImporter.importTheme(from: fixtures.appendingPathComponent("missing-nine.passthm"), into: library)
 expect(missing.missingDigits == ["9"], "missing digit should be reported")
 
+// Exercise the local creator -> standard .passthm -> local importer round trip.
+// This verifies the Universal Asset Matrix without touching any system cache.
+let creator = PasscodeThemeCreatorModel()
+try creator.setPoster(Data(contentsOf: fixtures.appendingPathComponent("poster.png")))
+let generatedURL = try creator.exportArchive(name: "CreatorMatrix", to: temporary)
+let generated = try PasscodeThemeImporter.importTheme(from: generatedURL, into: library)
+expect(generated.digitsPresent.count == 10, "creator archive should import a complete keypad")
+expect(generated.cacheTargets == ["TelephonyUI-10"], "creator archive should retain its cache target")
+let generatedNames = Set(generated.assets.map { URL(fileURLWithPath: $0.relativePath).lastPathComponent })
+for name in [
+    "en-2-A B C--white.png", "en-2-A B C--white-bold.png",
+    "other-2-A B C--white.png", "other-2-A B C--white-bold.png",
+    "en-1---white.png", "en-1---white-bold.png",
+    "other-1---white.png", "other-1---white-bold.png"
+] {
+    expect(generatedNames.contains(name), "creator archive should include matrix filename: \(name)")
+}
+try PasscodeThemeImporter.remove(generated, from: library)
+
 let installAssets = valid.assets.filter { $0.cacheTarget == "TelephonyUI-10" }
 let installTheme = PasscodeThemeRecord(id: valid.id, name: valid.name, sourceFilename: valid.sourceFilename,
                                        folderName: valid.folderName, importedAt: valid.importedAt,
